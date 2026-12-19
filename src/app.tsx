@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { clearToken, getToken, handleRedirect, hasLoggedInBefore, login } from './auth';
+import { checkLocalDb, checkPersistentStorage } from './db';
 import { AuthError, readTextFile, writeTextFile } from './drive';
 import { detectOS } from './os';
 
@@ -8,7 +9,7 @@ const TEST_FILE = 'gymlog-test.txt';
 type Status =
   | { kind: 'loading'; text: string }
   | { kind: 'login' }
-  | { kind: 'success'; os: string }
+  | { kind: 'success'; os: string; localDb: string }
   | { kind: 'error'; text: string };
 
 export function App() {
@@ -18,10 +19,13 @@ export function App() {
     const os = detectOS();
     setStatus({ kind: 'loading', text: 'SYNCING...' });
     try {
-      const id = await writeTextFile(token, TEST_FILE, os);
+      const localDb = await checkLocalDb();
+      const persistent = await checkPersistentStorage();
+      const content = [`OS: ${os}`, `Local DB: ${localDb}`, `Persistent storage: ${persistent}`].join('\n') + '\n';
+      const id = await writeTextFile(token, TEST_FILE, content);
       const readBack = await readTextFile(token, id);
-      if (readBack !== os) throw new Error(`Read "${readBack}", expected "${os}"`);
-      setStatus({ kind: 'success', os });
+      if (readBack !== content) throw new Error('Drive file content does not match');
+      setStatus({ kind: 'success', os, localDb });
     } catch (e) {
       if (e instanceof AuthError) {
         clearToken();
@@ -69,6 +73,7 @@ export function App() {
           <>
             <p class="ok">SYNC SUCCESSFUL</p>
             <p class="small">OS: {status.os}</p>
+            <p class="small" style={status.localDb === 'OK' ? undefined : { color: 'var(--red)' }}>LOCAL DB: {status.localDb}</p>
             <button onClick={syncOrLogin}>SYNC AGAIN</button>
           </>
         )}
@@ -82,6 +87,7 @@ export function App() {
       </section>
 
       <p class="coming">SOMETHING GREAT IS COMING</p>
+      <p class="version">v{__APP_VERSION__}</p>
     </main>
   );
 }

@@ -1,7 +1,7 @@
 {
   "name": "gymlog",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.1",
+    "dexie": "^4.4.7",
     "preact": "^11.3.0"
   },
   "devDependencies": {
