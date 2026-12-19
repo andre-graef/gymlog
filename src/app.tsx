@@ -1,93 +1,96 @@
 import { useEffect, useState } from 'preact/hooks';
 import { clearToken, getToken, handleRedirect, hasLoggedInBefore, login } from './auth';
 import { checkLocalDb, checkPersistentStorage } from './db';
+import { type DeviceInfo, formatBrowser, formatOS, getDeviceInfo } from './device';
 import { AuthError, readTextFile, writeTextFile } from './drive';
-import { detectOS } from './os';
+import { Home } from './screens/home';
+import { Info } from './screens/info';
+import { Splash } from './screens/splash';
 
 const TEST_FILE = 'gymlog-test.txt';
+const SPLASH_MIN_MS = 2000;
 
-type Status =
+export interface Env {
+  device: DeviceInfo;
+  localDb: string; // "OK" or failure reason
+  persistent: string;
+}
+
+export type SyncStatus =
   | { kind: 'loading'; text: string }
   | { kind: 'login' }
-  | { kind: 'success'; os: string; localDb: string }
+  | { kind: 'success' }
   | { kind: 'error'; text: string };
 
 export function App() {
-  const [status, setStatus] = useState<Status>({ kind: 'loading', text: 'LOADING...' });
+  const [env, setEnv] = useState<Env | null>(null);
+  const [sync, setSync] = useState<SyncStatus>({ kind: 'loading', text: 'LOADING...' });
+  const [splashTimeUp, setSplashTimeUp] = useState(false);
+  const [showInfo, setShowInfo] = useState(false);
 
-  async function sync(token: string) {
-    const os = detectOS();
-    setStatus({ kind: 'loading', text: 'SYNCING...' });
+  async function runSync(token: string, e: Env) {
+    setSync({ kind: 'loading', text: 'SYNCING...' });
     try {
-      const localDb = await checkLocalDb();
-      const persistent = await checkPersistentStorage();
-      const content = [`OS: ${os}`, `Local DB: ${localDb}`, `Persistent storage: ${persistent}`].join('\n') + '\n';
+      const content =
+        [
+          `OS: ${formatOS(e.device)}`,
+          `Browser: ${formatBrowser(e.device)}`,
+          `App: v${__APP_VERSION__}`,
+          `Local DB: ${e.localDb}`,
+          `Persistent storage: ${e.persistent}`,
+        ].join('\n') + '\n';
       const id = await writeTextFile(token, TEST_FILE, content);
       const readBack = await readTextFile(token, id);
       if (readBack !== content) throw new Error('Drive file content does not match');
-      setStatus({ kind: 'success', os, localDb });
-    } catch (e) {
-      if (e instanceof AuthError) {
+      setSync({ kind: 'success' });
+    } catch (err) {
+      if (err instanceof AuthError) {
         clearToken();
-        setStatus({ kind: 'loading', text: 'RECONNECTING...' });
+        setSync({ kind: 'loading', text: 'RECONNECTING...' });
         login(true);
         return;
       }
-      setStatus({ kind: 'error', text: e instanceof Error ? e.message : String(e) });
-    }
-  }
-
-  function syncOrLogin() {
-    const token = getToken();
-    if (token) {
-      sync(token);
-    } else {
-      setStatus({ kind: 'loading', text: 'RECONNECTING...' });
-      login(true);
+      setSync({ kind: 'error', text: err instanceof Error ? err.message : String(err) });
     }
   }
 
   useEffect(() => {
-    const result = handleRedirect();
-    if (result && !result.ok) {
-      setStatus(result.needsInteraction ? { kind: 'login' } : { kind: 'error', text: result.error });
-      return;
-    }
-    const token = getToken();
-    if (token) sync(token);
-    else if (hasLoggedInBefore()) syncOrLogin(); // silent re-login, no tap needed
-    else setStatus({ kind: 'login' });
+    const timer = setTimeout(() => setSplashTimeUp(true), SPLASH_MIN_MS);
+    const redirect = handleRedirect();
+
+    (async () => {
+      const [device, localDb, persistent] = await Promise.all([
+        getDeviceInfo(),
+        checkLocalDb(),
+        checkPersistentStorage(),
+      ]);
+      const e = { device, localDb, persistent };
+      setEnv(e);
+
+      if (redirect && !redirect.ok) {
+        setSync(redirect.needsInteraction ? { kind: 'login' } : { kind: 'error', text: redirect.error });
+        return;
+      }
+      const token = getToken();
+      if (token) {
+        runSync(token, e);
+      } else if (hasLoggedInBefore()) {
+        setSync({ kind: 'loading', text: 'RECONNECTING...' });
+        login(true); // silent re-login, no tap needed
+      } else {
+        setSync({ kind: 'login' });
+      }
+    })();
+
+    return () => clearTimeout(timer);
   }, []);
 
-  return (
-    <main>
-      <img class="logo" src={`${import.meta.env.BASE_URL}icons/logo.svg`} alt="GymLog logo" />
-      <h1>GYMLOG</h1>
-
-      <section class="box">
-        {status.kind === 'loading' && <p class="blink">{status.text}</p>}
-        {status.kind === 'login' && (
-          <button onClick={() => login(false)}>LOGIN WITH GOOGLE</button>
-        )}
-        {status.kind === 'success' && (
-          <>
-            <p class="ok">SYNC SUCCESSFUL</p>
-            <p class="small">OS: {status.os}</p>
-            <p class="small" style={status.localDb === 'OK' ? undefined : { color: 'var(--red)' }}>LOCAL DB: {status.localDb}</p>
-            <button onClick={syncOrLogin}>SYNC AGAIN</button>
-          </>
-        )}
-        {status.kind === 'error' && (
-          <>
-            <p class="err">SYNC FAILED</p>
-            <p class="small">{status.text}</p>
-            <button onClick={() => login(false)}>LOGIN AGAIN</button>
-          </>
-        )}
-      </section>
-
-      <p class="coming">SOMETHING GREAT IS COMING</p>
-      <p class="version">v{__APP_VERSION__}</p>
-    </main>
-  );
+  // Splash stays for at least SPLASH_MIN_MS and until the sync has finished (success or failure).
+  // It only blocks when a login is needed.
+  const syncFinished = sync.kind === 'success' || sync.kind === 'error';
+  if (!env || !splashTimeUp || !syncFinished) {
+    return <Splash sync={sync} onLogin={() => login(false)} />;
+  }
+  if (showInfo) return <Info env={env} sync={sync} onClose={() => setShowInfo(false)} />;
+  return <Home onInfo={() => setShowInfo(true)} />;
 }

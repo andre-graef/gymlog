@@ -14,8 +14,8 @@ const KEY = {
   hasLoggedIn: 'gymlog.hasLoggedIn',
 };
 
-// Errors Google returns for prompt=none when the user has to act (login, consent, pick account).
-const INTERACTION_ERRORS = ['interaction_required', 'login_required', 'consent_required', 'account_selection_required'];
+// Errors after which the user has to act (login, consent, pick account, or they cancelled).
+const INTERACTION_ERRORS = ['access_denied', 'interaction_required', 'login_required', 'consent_required', 'account_selection_required'];
 
 export type RedirectResult = { ok: true } | { ok: false; needsInteraction: boolean; error: string };
 
