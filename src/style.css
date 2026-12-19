@@ -1,0 +1,122 @@
+:root {
+  --bg: #1d1d3b;
+  --panel: #2b2b5a;
+  --fg: #fcfcfc;
+  --yellow: #f8b800;
+  --green: #00b800;
+  --red: #f83800;
+  --shadow: #000;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Press Start 2P', monospace;
+  -webkit-font-smoothing: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+main {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.logo {
+  width: 160px;
+  height: 160px;
+  image-rendering: pixelated;
+  border: 4px solid var(--shadow);
+  box-shadow: 6px 6px 0 var(--shadow);
+}
+
+h1 {
+  margin: 0;
+  font-size: 32px;
+  color: var(--yellow);
+  text-shadow: 4px 4px 0 var(--red), 8px 8px 0 var(--shadow);
+  letter-spacing: 2px;
+}
+
+.box {
+  width: 100%;
+  max-width: 360px;
+  min-height: 140px;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: var(--panel);
+  border: 4px solid var(--fg);
+  box-shadow: 0 0 0 4px var(--shadow), 8px 8px 0 4px var(--shadow);
+}
+
+.box p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+button {
+  font: inherit;
+  font-size: 12px;
+  padding: 14px 16px;
+  color: var(--shadow);
+  background: var(--yellow);
+  border: 4px solid var(--shadow);
+  box-shadow: inset -4px -4px 0 #ac7c00, inset 4px 4px 0 #fce0a8;
+  cursor: pointer;
+}
+
+button:active {
+  box-shadow: inset 4px 4px 0 #ac7c00;
+  transform: translate(2px, 2px);
+}
+
+.ok {
+  color: var(--green);
+  font-size: 14px;
+}
+
+.err {
+  color: var(--red);
+  font-size: 14px;
+}
+
+.small {
+  font-size: 9px;
+  word-break: break-word;
+  opacity: 0.85;
+}
+
+.coming {
+  font-size: 10px;
+  line-height: 1.8;
+  color: var(--yellow);
+  animation: blink 1.2s steps(2, start) infinite;
+}
+
+.blink {
+  animation: blink 1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
