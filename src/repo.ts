@@ -51,12 +51,12 @@ export class Repo {
     return w;
   }
 
-  /** New workout with the same exercises and set values as the source (no note). */
+  /** New workout with the same name, exercises and set values as the source (no note). */
   async copyWorkout(sourceId: string, date = localDate(this.now())): Promise<Workout> {
     const source = await this.getWorkout(sourceId);
     if (!source) throw new Error(`Workout ${sourceId} not found`);
     const w = await this.createWorkout(date);
-    return this.saveWorkout({ ...w, executions: copyExecutions(source) });
+    return this.saveWorkout({ ...w, name: source.name, executions: copyExecutions(source) });
   }
 
   async saveWorkout(w: Workout): Promise<Workout> {
@@ -88,6 +88,23 @@ export class Repo {
     await this.db.workouts.put({ ...w, deletedAt: t, updatedAt: t, deviceId: this.deviceId });
   }
 
+  /** Removes workouts without exercises, name and note (e.g. "new workout" opened and left). Returns how many. */
+  async deleteEmptyWorkouts(): Promise<number> {
+    const empty = (await this.listWorkouts()).filter((w) => w.executions.length === 0 && !w.name?.trim() && !w.note?.trim());
+    for (const w of empty) await this.deleteWorkout(w.id);
+    return empty.length;
+  }
+
+  /** Exercise IDs from the latest workouts, most recent first, without duplicates. */
+  async recentExerciseIds(limit: number): Promise<string[]> {
+    const ids: string[] = [];
+    for (const w of await this.listWorkouts()) {
+      for (const e of w.executions) if (!ids.includes(e.exerciseId)) ids.push(e.exerciseId);
+      if (ids.length >= limit) break;
+    }
+    return ids.slice(0, limit);
+  }
+
   /** The most recent execution of an exercise, used to prefill a newly added exercise. */
   async lastExecution(exerciseId: string, excludeWorkoutId?: string): Promise<Execution | undefined> {
     const workouts = (await this.db.workouts.where('exerciseIds').equals(exerciseId).toArray())
@@ -103,6 +120,12 @@ export class Repo {
   async listExercises(): Promise<ExerciseDefinition[]> {
     const custom = (await this.db.exercises.toArray()).filter((e) => !e.deletedAt);
     return [...BUILT_IN_EXERCISES, ...custom].sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /** All exercises by ID, including deleted custom ones (for showing names in old workouts). */
+  async exerciseMap(): Promise<Map<string, ExerciseDefinition>> {
+    const custom = await this.db.exercises.toArray();
+    return new Map<string, ExerciseDefinition>([...BUILT_IN_EXERCISES, ...custom].map((e) => [e.id, e]));
   }
 
   /** Also returns deleted custom exercises, so old workouts can still show their names. */

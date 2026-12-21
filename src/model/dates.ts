@@ -4,3 +4,14 @@ export function localDate(ms: number): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
+
+const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+/** "2026-12-21" → "MON 21 DEC" (year added if not the current one), or "TODAY". */
+export function formatDate(date: string, today: string = localDate(Date.now())): string {
+  if (date === today) return 'TODAY';
+  const [y, m, d] = date.split('-').map(Number);
+  const label = `${DAYS[new Date(y, m - 1, d).getDay()]} ${d} ${MONTHS[m - 1]}`;
+  return y === Number(today.slice(0, 4)) ? label : `${label} ${y}`;
+}

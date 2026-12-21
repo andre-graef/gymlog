@@ -3,9 +3,13 @@ import { clearToken, getToken, handleRedirect, hasLoggedInBefore, login } from '
 import { checkLocalDb, checkPersistentStorage } from './db';
 import { type DeviceInfo, formatBrowser, formatOS, getDeviceInfo } from './device';
 import { AuthError, readTextFile, writeTextFile } from './drive';
+import { ConfirmHost } from './components/confirm';
+import { back, useRoute } from './router';
+import { AddExercise } from './screens/add-exercise';
 import { Home } from './screens/home';
 import { Info } from './screens/info';
 import { Splash } from './screens/splash';
+import { WorkoutScreen } from './screens/workout';
 
 const TEST_FILE = 'gymlog-test.txt';
 const SPLASH_MIN_MS = 2000;
@@ -26,7 +30,6 @@ export function App() {
   const [env, setEnv] = useState<Env | null>(null);
   const [sync, setSync] = useState<SyncStatus>({ kind: 'loading', text: 'LOADING...' });
   const [splashTimeUp, setSplashTimeUp] = useState(false);
-  const [showInfo, setShowInfo] = useState(false);
 
   async function runSync(token: string, e: Env) {
     setSync({ kind: 'loading', text: 'SYNCING...' });
@@ -91,6 +94,24 @@ export function App() {
   if (!env || !splashTimeUp || !syncFinished) {
     return <Splash sync={sync} onLogin={() => login(false)} />;
   }
-  if (showInfo) return <Info env={env} sync={sync} onClose={() => setShowInfo(false)} />;
-  return <Home onInfo={() => setShowInfo(true)} />;
+  return (
+    <>
+      <Screens env={env} sync={sync} />
+      <ConfirmHost />
+    </>
+  );
+}
+
+function Screens({ env, sync }: { env: Env; sync: SyncStatus }) {
+  const route = useRoute();
+  switch (route.name) {
+    case 'workout':
+      return <WorkoutScreen key={route.id} id={route.id} />;
+    case 'add-exercise':
+      return <AddExercise workoutId={route.workoutId} />;
+    case 'info':
+      return <Info env={env} sync={sync} onClose={() => back()} />;
+    default:
+      return <Home />;
+  }
 }

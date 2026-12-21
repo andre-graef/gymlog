@@ -48,3 +48,41 @@ export function formatDistanceKm(m: number): string {
 export function formatWeight(kg: number): string {
   return Number.isInteger(kg) ? String(kg) : kg.toFixed(1);
 }
+
+// ---------- Typed input (secondary to the dial buttons) ----------
+
+const toNumber = (text: string): number | null => {
+  const n = Number(text.trim().replace(',', '.'));
+  return text.trim() !== '' && Number.isFinite(n) ? n : null;
+};
+
+/** "62,5" or "62.5" → 62.5 (rounded to 0.5). */
+export function parseWeight(text: string, bodyweight: boolean): number | null {
+  const n = toNumber(text.replace(/^\+/, ''));
+  if (n === null) return null;
+  return bodyweight ? roundWeight(n) : Math.max(0, roundWeight(n));
+}
+
+export function parseReps(text: string): number | null {
+  const n = toNumber(text);
+  return n === null ? null : Math.max(0, Math.round(n));
+}
+
+/** km → meters. */
+export function parseDistanceKm(text: string): number | null {
+  const n = toNumber(text);
+  return n === null ? null : Math.max(0, Math.round(n * 1000));
+}
+
+/** "1:30" → 90, "1:02:05" → 3725. A plain number is read as `plainUnit` (seconds or minutes). */
+export function parseDuration(text: string, plainUnit: 's' | 'min'): number | null {
+  const t = text.trim();
+  if (t.includes(':')) {
+    const parts = t.split(':').map((p) => Number(p));
+    if (parts.length > 3 || parts.some((p) => !Number.isFinite(p) || p < 0)) return null;
+    return Math.round(parts.reduce((acc, p) => acc * 60 + p, 0));
+  }
+  const n = toNumber(t);
+  if (n === null) return null;
+  return Math.max(0, Math.round(plainUnit === 'min' ? n * 60 : n));
+}

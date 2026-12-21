@@ -3,6 +3,10 @@ import {
   formatDistanceKm,
   formatDuration,
   formatWeight,
+  parseDistanceKm,
+  parseDuration,
+  parseReps,
+  parseWeight,
   roundWeight,
   stepDistance,
   stepDuration,
@@ -64,5 +68,31 @@ describe('formatting', () => {
     expect(formatWeight(60)).toBe('60');
     expect(formatWeight(62.5)).toBe('62.5');
     expect(formatWeight(-10)).toBe('-10');
+  });
+});
+
+describe('typed input', () => {
+  it('parses weight with comma or dot, rounded to 0.5', () => {
+    expect(parseWeight('62,5', false)).toBe(62.5);
+    expect(parseWeight('62.4', false)).toBe(62.5);
+    expect(parseWeight('+10', true)).toBe(10);
+    expect(parseWeight('-10', false)).toBe(0);
+    expect(parseWeight('-10', true)).toBe(-10);
+    expect(parseWeight('abc', false)).toBeNull();
+    expect(parseWeight('', false)).toBeNull();
+  });
+
+  it('parses reps and km', () => {
+    expect(parseReps('8')).toBe(8);
+    expect(parseReps('x')).toBeNull();
+    expect(parseDistanceKm('5,2')).toBe(5200);
+  });
+
+  it('parses durations', () => {
+    expect(parseDuration('1:30', 's')).toBe(90);
+    expect(parseDuration('1:02:05', 'min')).toBe(3725);
+    expect(parseDuration('45', 's')).toBe(45);
+    expect(parseDuration('30', 'min')).toBe(1800);
+    expect(parseDuration('1:x', 's')).toBeNull();
   });
 });

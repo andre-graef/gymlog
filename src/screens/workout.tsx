@@ -1,0 +1,329 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { repo } from '../app-repo';
+import { confirmDialog } from '../components/confirm';
+import { Stepper } from '../components/stepper';
+import { formatDate } from '../model/dates';
+import type { ExerciseDefinition } from '../model/exercise';
+import {
+  formatDistanceKm,
+  formatDuration,
+  formatWeight,
+  parseDistanceKm,
+  parseDuration,
+  parseReps,
+  parseWeight,
+  stepDistance,
+  stepDuration,
+  stepReps,
+  stepWeight,
+} from '../model/steps';
+import type { CardioSet, Execution, StrengthSet, TimedSet, Workout } from '../model/workout';
+import { addSet, moveExecution, removeExecution, removeSet, updateSet } from '../model/workout-ops';
+import { back, navigate } from '../router';
+import { paths } from '../routes';
+import { flushSaves, queueSave } from '../save-queue';
+
+/** Set by the add-exercise screen so we scroll to the newly added exercise. */
+export const SCROLL_TO_END_KEY = 'gymlog.scrollToEnd';
+
+type Change = (w: Workout) => Workout;
+
+export function WorkoutScreen({ id }: { id: string }) {
+  const [w, setW] = useState<Workout | null>(null);
+  const [exercises, setExercises] = useState<Map<string, ExerciseDefinition>>(new Map());
+  const dirty = useRef(false);
+  const contentRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      await flushSaves();
+      const [workout, map] = await Promise.all([repo.getWorkout(id), repo.exerciseMap()]);
+      if (cancelled) return;
+      if (!workout) {
+        navigate(paths.home(), { replace: true });
+        return;
+      }
+      setExercises(map);
+      setW(workout);
+    })();
+    return () => {
+      cancelled = true;
+      void flushSaves();
+    };
+  }, [id]);
+
+  useEffect(() => {
+    if (w && dirty.current) queueSave(w);
+  }, [w]);
+
+  useEffect(() => {
+    if (w && sessionStorage.getItem(SCROLL_TO_END_KEY)) {
+      sessionStorage.removeItem(SCROLL_TO_END_KEY);
+      const cards = contentRef.current?.querySelectorAll('.exercise-card');
+      cards?.[cards.length - 1]?.scrollIntoView({ block: 'start' });
+    }
+  }, [w !== null]);
+
+  const change = (fn: Change) => {
+    dirty.current = true;
+    setW((prev) => (prev ? fn(prev) : prev));
+  };
+
+  if (!w) return <div class="screen" />;
+
+  async function deleteWorkout() {
+    if (!(await confirmDialog('DELETE THIS WORKOUT?', 'DELETE'))) return;
+    await flushSaves();
+    await repo.deleteWorkout(w!.id);
+    back();
+  }
+
+  return (
+    <div class="screen">
+      <header class="topbar">
+        <label class="date-picker">
+          <span class="topbar-title">{formatDate(w.date)}</span>
+          <input
+            type="date"
+            value={w.date}
+            aria-label="Workout date"
+            onChange={(e) => {
+              const date = (e.currentTarget as HTMLInputElement).value;
+              if (date) change((prev) => ({ ...prev, date }));
+            }}
+          />
+        </label>
+        <button class="topbar-btn" onClick={() => back()}>
+          DONE
+        </button>
+      </header>
+
+      <main class="content workout" ref={contentRef}>
+        <input
+          class="workout-name"
+          type="text"
+          placeholder="WORKOUT NAME (OPTIONAL)"
+          aria-label="Workout name"
+          maxLength={40}
+          value={w.name ?? ''}
+          onInput={(e) => {
+            const name = (e.currentTarget as HTMLInputElement).value;
+            change((prev) => ({ ...prev, name }));
+          }}
+        />
+
+        {w.executions.length === 0 && <p class="empty">NO EXERCISES YET</p>}
+
+        {w.executions.map((e, i) => (
+          <ExecutionCard
+            key={e.id}
+            execution={e}
+            exercise={exercises.get(e.exerciseId)}
+            isFirst={i === 0}
+            isLast={i === w.executions.length - 1}
+            change={change}
+          />
+        ))}
+
+        <section class="note">
+          <label for="workout-note">NOTE</label>
+          <textarea
+            id="workout-note"
+            rows={3}
+            value={w.note ?? ''}
+            onInput={(e) => {
+              const note = (e.currentTarget as HTMLTextAreaElement).value;
+              change((prev) => ({ ...prev, note }));
+            }}
+          />
+        </section>
+
+        <button class="danger-link" onClick={deleteWorkout}>
+          DELETE WORKOUT
+        </button>
+      </main>
+
+      <footer class="bottombar">
+        <button onClick={() => navigate(paths.addExercise(w.id))}>+ ADD EXERCISE</button>
+      </footer>
+    </div>
+  );
+}
+
+interface CardProps {
+  execution: Execution;
+  exercise: ExerciseDefinition | undefined;
+  isFirst: boolean;
+  isLast: boolean;
+  change: (fn: Change) => void;
+}
+
+function ExecutionCard({ execution: e, exercise, isFirst, isLast, change }: CardProps) {
+  const name = exercise?.name ?? 'Unknown exercise';
+  const bodyweight = e.kind === 'strength' && e.sets.length > 0 && e.sets.every((s) => s.bodyweight);
+
+  const toggleBodyweight = () =>
+    change((w) => {
+      let next = w;
+      e.sets.forEach((_, i) => (next = updateSet<StrengthSet>(next, e.id, i, { bodyweight: !bodyweight })));
+      return next;
+    });
+
+  const remove = async () => {
+    if (await confirmDialog(`REMOVE ${name.toUpperCase()} FROM THIS WORKOUT?`, 'REMOVE')) change((w) => removeExecution(w, e.id));
+  };
+
+  return (
+    <section class="exercise-card">
+      <header class="exercise-head">
+        <div>
+          <h2>{name}</h2>
+          {exercise?.perSide && <p class="hint">PER SIDE</p>}
+        </div>
+        <div class="exercise-actions">
+          <button class="icon-btn" aria-label="Move up" disabled={isFirst} onClick={() => change((w) => moveExecution(w, e.id, -1))}>
+            ^
+          </button>
+          <button class="icon-btn" aria-label="Move down" disabled={isLast} onClick={() => change((w) => moveExecution(w, e.id, 1))}>
+            v
+          </button>
+          <button class="icon-btn" aria-label={`Remove ${name}`} onClick={remove}>
+            X
+          </button>
+        </div>
+      </header>
+
+      {e.kind === 'strength' && (
+        <div class="set-head">
+          <span />
+          <button class={bodyweight ? 'chip active' : 'chip'} onClick={toggleBodyweight} aria-pressed={bodyweight}>
+            {bodyweight ? 'BW +KG' : 'KG'}
+          </button>
+          <span>REPS</span>
+          <span />
+        </div>
+      )}
+      {e.kind === 'cardio' && (
+        <div class="set-head">
+          <span />
+          <span>KM</span>
+          <span>TIME</span>
+          <span />
+        </div>
+      )}
+      {e.kind === 'timed' && (
+        <div class="set-head single">
+          <span />
+          <span>TIME</span>
+          <span />
+        </div>
+      )}
+
+      {e.sets.map((s, i) => (
+        <div class={e.kind === 'timed' ? 'set-row single' : 'set-row'} key={i}>
+          <span class="set-no">{i + 1}</span>
+          {e.kind === 'strength' && <StrengthInputs set={s as StrengthSet} index={i} executionId={e.id} change={change} />}
+          {e.kind === 'cardio' && <CardioInputs set={s as CardioSet} index={i} executionId={e.id} change={change} />}
+          {e.kind === 'timed' && <TimedInputs set={s as TimedSet} index={i} executionId={e.id} change={change} />}
+          <button class="icon-btn" aria-label={`Remove set ${i + 1}`} onClick={() => change((w) => removeSet(w, e.id, i))}>
+            X
+          </button>
+        </div>
+      ))}
+
+      {exercise && (
+        <button class="add-set" onClick={() => change((w) => addSet(w, e.id, exercise))}>
+          + SET
+        </button>
+      )}
+    </section>
+  );
+}
+
+interface InputsProps<S> {
+  set: S;
+  index: number;
+  executionId: string;
+  change: (fn: Change) => void;
+}
+
+/** Reads the current set from the latest workout state, so fast repeated steps never use stale values. */
+function currentSet<S>(w: Workout, executionId: string, index: number): S | undefined {
+  return w.executions.find((x) => x.id === executionId)?.sets[index] as S | undefined;
+}
+
+function StrengthInputs({ set, index, executionId, change }: InputsProps<StrengthSet>) {
+  const update = (fn: (s: StrengthSet) => Partial<StrengthSet>) =>
+    change((w) => {
+      const s = currentSet<StrengthSet>(w, executionId, index);
+      return s ? updateSet<StrengthSet>(w, executionId, index, fn(s)) : w;
+    });
+  const weight = formatWeight(set.weightKg);
+  return (
+    <>
+      <Stepper
+        label={`Weight set ${index + 1}`}
+        display={set.bodyweight && set.weightKg > 0 ? `+${weight}` : weight}
+        inputMode="decimal"
+        onStep={(n) => update((s) => ({ weightKg: stepWeight(s.weightKg, n, s.bodyweight) }))}
+        parse={(t) => parseWeight(t, set.bodyweight)}
+        onSet={(v) => update(() => ({ weightKg: v }))}
+      />
+      <Stepper
+        label={`Reps set ${index + 1}`}
+        display={String(set.reps)}
+        inputMode="numeric"
+        onStep={(n) => update((s) => ({ reps: stepReps(s.reps, n) }))}
+        parse={parseReps}
+        onSet={(v) => update(() => ({ reps: v }))}
+      />
+    </>
+  );
+}
+
+function CardioInputs({ set, index, executionId, change }: InputsProps<CardioSet>) {
+  const update = (fn: (s: CardioSet) => Partial<CardioSet>) =>
+    change((w) => {
+      const s = currentSet<CardioSet>(w, executionId, index);
+      return s ? updateSet<CardioSet>(w, executionId, index, fn(s)) : w;
+    });
+  return (
+    <>
+      <Stepper
+        label={`Distance set ${index + 1}`}
+        display={formatDistanceKm(set.distanceM)}
+        inputMode="decimal"
+        onStep={(n) => update((s) => ({ distanceM: stepDistance(s.distanceM, n) }))}
+        parse={parseDistanceKm}
+        onSet={(v) => update(() => ({ distanceM: v }))}
+      />
+      <Stepper
+        label={`Time set ${index + 1}`}
+        display={formatDuration(set.durationS)}
+        inputMode="text"
+        onStep={(n) => update((s) => ({ durationS: stepDuration(s.durationS, n) }))}
+        parse={(t) => parseDuration(t, 'min')}
+        onSet={(v) => update(() => ({ durationS: v }))}
+      />
+    </>
+  );
+}
+
+function TimedInputs({ set, index, executionId, change }: InputsProps<TimedSet>) {
+  const update = (fn: (s: TimedSet) => Partial<TimedSet>) =>
+    change((w) => {
+      const s = currentSet<TimedSet>(w, executionId, index);
+      return s ? updateSet<TimedSet>(w, executionId, index, fn(s)) : w;
+    });
+  return (
+    <Stepper
+      label={`Time set ${index + 1}`}
+      display={formatDuration(set.durationS)}
+      inputMode="text"
+      onStep={(n) => update((s) => ({ durationS: stepDuration(s.durationS, n) }))}
+      parse={(t) => parseDuration(t, 's')}
+      onSet={(v) => update(() => ({ durationS: v }))}
+    />
+  );
+}

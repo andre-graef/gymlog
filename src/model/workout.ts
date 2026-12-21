@@ -44,6 +44,8 @@ export interface Workout extends SyncMeta {
   id: string;
   /** Local calendar date, YYYY-MM-DD. Several workouts per day are allowed. */
   date: string;
+  /** Optional, e.g. "Leg Day". Kept when copying. */
+  name?: string;
   note?: string;
   /** In display order. */
   executions: Execution[];

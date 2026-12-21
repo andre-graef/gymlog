@@ -46,15 +46,16 @@ describe('workouts', () => {
     expect(await repo.listWorkouts()).toEqual([]);
   });
 
-  it('copies a workout with values but without the note', async () => {
+  it('copies a workout with name and values but without the note', async () => {
     let src = await repo.createWorkout('2026-12-01');
     src = addExecution(src, ex('bench-press'));
     src = updateSet<StrengthSet>(src, src.executions[0].id, 0, { weightKg: 60, reps: 8 });
-    src = await repo.saveWorkout({ ...src, note: 'felt strong' });
+    src = await repo.saveWorkout({ ...src, name: 'Push Day', note: 'felt strong' });
 
     const copy = await repo.copyWorkout(src.id);
     expect(copy.id).not.toBe(src.id);
     expect(copy.date).toBe('2026-12-21');
+    expect(copy.name).toBe('Push Day');
     expect(copy.note).toBeUndefined();
     expect(copy.executions[0].sets).toEqual([{ reps: 8, weightKg: 60, bodyweight: false }]);
     expect(copy.exerciseIds).toEqual(['bench-press']);
@@ -71,6 +72,36 @@ describe('workouts', () => {
     const last = await repo.lastExecution('bench-press', current.id);
     expect(last?.sets[0]).toMatchObject({ weightKg: 65 });
     expect(await repo.lastExecution('pull-up')).toBeUndefined();
+  });
+});
+
+describe('helpers for screens', () => {
+  it('deletes empty workouts but keeps ones with exercises, a name or a note', async () => {
+    const empty = await repo.createWorkout();
+    const withNote = await repo.saveWorkout({ ...(await repo.createWorkout()), note: 'rest day' });
+    const withName = await repo.saveWorkout({ ...(await repo.createWorkout()), name: 'Leg Day' });
+    const withExercise = await repo.saveWorkout(addExecution(await repo.createWorkout(), ex('plank')));
+
+    expect(await repo.deleteEmptyWorkouts()).toBe(1);
+    const ids = (await repo.listWorkouts()).map((w) => w.id);
+    expect(ids).not.toContain(empty.id);
+    expect(ids).toEqual(expect.arrayContaining([withNote.id, withName.id, withExercise.id]));
+  });
+
+  it('lists recently used exercises, newest first, unique', async () => {
+    await repo.saveWorkout(addExecution(addExecution(await repo.createWorkout('2026-12-01'), ex('plank')), ex('dip')));
+    await repo.saveWorkout(addExecution(addExecution(await repo.createWorkout('2026-12-10'), ex('bench-press')), ex('plank')));
+    expect(await repo.recentExerciseIds(10)).toEqual(['bench-press', 'plank', 'dip']);
+    expect(await repo.recentExerciseIds(2)).toEqual(['bench-press', 'plank']);
+  });
+
+  it('maps exercise IDs to definitions, including deleted custom ones', async () => {
+    const r = await repo.createCustomExercise({ name: 'Old Thing', kind: 'strength', primaryMuscle: 'chest', equipment: 'other' });
+    if (!r.ok) throw new Error();
+    await repo.deleteCustomExercise(r.exercise.id);
+    const map = await repo.exerciseMap();
+    expect(map.get('bench-press')?.name).toBe('Bench Press');
+    expect(map.get(r.exercise.id)?.name).toBe('Old Thing');
   });
 });
 

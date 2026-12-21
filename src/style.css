@@ -262,3 +262,419 @@ button:active {
   width: 100%;
   max-width: 360px;
 }
+
+/* ---------- Shared bits ---------- */
+
+.topbar-btn {
+  font-size: 10px;
+  padding: 10px 12px;
+}
+
+.empty {
+  margin: 40px 0;
+  text-align: center;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.chip {
+  font-size: 9px;
+  padding: 8px 10px;
+  color: var(--fg);
+  background: transparent;
+  border: 3px solid var(--fg);
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+.chip.active {
+  color: var(--shadow);
+  background: var(--yellow);
+  border-color: var(--yellow);
+}
+
+.chip:active {
+  transform: none;
+  box-shadow: none;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 12px;
+  color: var(--fg);
+  background: transparent;
+  border: 3px solid var(--fg);
+  box-shadow: none;
+}
+
+.icon-btn:disabled {
+  opacity: 0.25;
+}
+
+.icon-btn:active {
+  transform: none;
+  box-shadow: none;
+  background: var(--shadow);
+}
+
+/* ---------- Lists (home, exercise picker) ---------- */
+
+.content.list {
+  padding: 0;
+}
+
+.list-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-height: 64px;
+  padding: 14px 16px;
+  text-align: left;
+  color: var(--fg);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--panel);
+  box-shadow: none;
+}
+
+.list-row:active {
+  transform: none;
+  box-shadow: none;
+  background: var(--panel);
+}
+
+.list-title {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.list-sub {
+  font-size: 9px;
+  line-height: 1.5;
+  opacity: 0.7;
+}
+
+.list-heading {
+  margin: 0;
+  padding: 16px 16px 8px;
+  font-size: 10px;
+  color: var(--yellow);
+}
+
+.workout-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid var(--panel);
+}
+
+.workout-row .list-row {
+  border-bottom: none;
+  flex: 1;
+}
+
+.copy-btn {
+  margin-right: 12px;
+  padding: 12px 10px;
+}
+
+.picker-tools {
+  padding: 12px 16px 0;
+  background: var(--bg);
+  border-bottom: 2px solid var(--panel);
+}
+
+.search,
+.workout-name,
+.note textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 16px; /* >= 16px: iOS does not zoom in on focus */
+  padding: 10px;
+  color: var(--fg);
+  background: var(--panel);
+  border: 3px solid var(--fg);
+  border-radius: 0;
+  outline: none;
+  -webkit-appearance: none;
+  user-select: text;
+}
+
+.search::placeholder,
+.workout-name::placeholder {
+  color: var(--fg);
+  opacity: 0.4;
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px 0;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Workout ---------- */
+
+.date-picker {
+  position: relative;
+  padding: 8px 0;
+}
+
+.date-picker .topbar-title::after {
+  content: ' v';
+  font-size: 10px;
+}
+
+/* The native date input sits invisibly on top of the label, so tapping the date opens the picker. */
+.date-picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  font-size: 16px;
+}
+
+.content.workout {
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.exercise-card {
+  padding: 12px 10px;
+  background: var(--panel);
+  border: 3px solid var(--shadow);
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+
+.exercise-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.exercise-head h2 {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--yellow);
+}
+
+.hint {
+  margin: 4px 0 0;
+  font-size: 8px;
+  opacity: 0.7;
+}
+
+.exercise-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.set-head,
+.set-row {
+  display: grid;
+  grid-template-columns: 18px 1fr 1fr 30px;
+  gap: 6px;
+  align-items: center;
+}
+
+.set-head.single,
+.set-row.single {
+  grid-template-columns: 18px 1fr 30px;
+}
+
+.set-head {
+  margin-bottom: 6px;
+  font-size: 8px;
+  text-align: center;
+}
+
+.set-head .chip {
+  justify-self: center;
+  padding: 6px 8px;
+  font-size: 8px;
+}
+
+.set-row {
+  margin-bottom: 8px;
+}
+
+.set-row .icon-btn {
+  width: 30px;
+  height: 30px;
+  font-size: 10px;
+  border-width: 2px;
+  opacity: 0.6;
+}
+
+.set-no {
+  font-size: 10px;
+  text-align: center;
+  opacity: 0.7;
+}
+
+.stepper {
+  display: flex;
+  align-items: stretch;
+  height: 48px;
+  border: 3px solid var(--shadow);
+  background: var(--bg);
+}
+
+.step-btn {
+  flex: 0 0 32px;
+  padding: 0;
+  font-size: 16px;
+  border: none;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.step-btn:active {
+  transform: none;
+  background: #fce0a8;
+}
+
+.step-value {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 0 2px;
+  font: inherit;
+  font-size: 13px; /* iOS focus zoom is disabled via viewport maximum-scale=1 */
+  text-align: center;
+  color: var(--fg);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  outline: none;
+  user-select: text;
+}
+
+.step-value:focus {
+  background: var(--panel);
+}
+
+.add-set {
+  width: 100%;
+  margin-top: 4px;
+  font-size: 10px;
+  padding: 10px;
+  color: var(--fg);
+  background: transparent;
+  border: 3px dashed var(--fg);
+  box-shadow: none;
+}
+
+.add-set:active {
+  transform: none;
+  box-shadow: none;
+  background: var(--shadow);
+}
+
+.note label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 10px;
+  color: var(--yellow);
+}
+
+.note textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.danger-link {
+  align-self: center;
+  margin: 8px 0 24px;
+  font-size: 9px;
+  color: var(--red);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  text-decoration: underline;
+}
+
+.danger-link:active {
+  transform: none;
+  box-shadow: none;
+}
+
+.workout-name {
+  font-size: 13px;
+}
+
+.list-date {
+  font-size: 9px;
+  color: var(--yellow);
+}
+
+/* ---------- Confirm dialog ---------- */
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 320px;
+  padding: 20px 16px 16px;
+  background: var(--panel);
+  border: 4px solid var(--fg);
+  box-shadow: 0 0 0 4px var(--shadow), 8px 8px 0 4px var(--shadow);
+}
+
+.dialog p {
+  margin: 0 0 20px;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.dialog-actions button {
+  flex: 1;
+  font-size: 11px;
+}
+
+button.secondary {
+  color: var(--fg);
+  background: transparent;
+  border: 4px solid var(--fg);
+  box-shadow: none;
+}
+
+button.danger {
+  color: var(--fg);
+  background: var(--red);
+  box-shadow: inset -4px -4px 0 #881400, inset 4px 4px 0 #fc7460;
+}
+
+button.danger:active {
+  box-shadow: inset 4px 4px 0 #881400;
+}

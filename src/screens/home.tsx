@@ -1,7 +1,39 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { repo } from '../app-repo';
+import { formatDate } from '../model/dates';
+import type { ExerciseDefinition } from '../model/exercise';
+import type { Workout } from '../model/workout';
+import { previewText } from '../model/workout-ops';
+import { navigate } from '../router';
+import { paths } from '../routes';
+import { flushSaves } from '../save-queue';
 
-export function Home({ onInfo }: { onInfo: () => void }) {
+export function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [workouts, setWorkouts] = useState<Workout[] | null>(null);
+  const [exercises, setExercises] = useState<Map<string, ExerciseDefinition>>(new Map());
+
+  useEffect(() => {
+    (async () => {
+      await flushSaves();
+      await repo.deleteEmptyWorkouts();
+      const [list, map] = await Promise.all([repo.listWorkouts(), repo.exerciseMap()]);
+      setExercises(map);
+      setWorkouts(list);
+    })();
+  }, []);
+
+  const nameOf = (id: string) => exercises.get(id)?.name ?? 'Unknown';
+
+  async function newWorkout() {
+    const w = await repo.createWorkout();
+    navigate(paths.workout(w.id));
+  }
+
+  async function copy(source: Workout) {
+    const w = await repo.copyWorkout(source.id);
+    navigate(paths.workout(w.id));
+  }
 
   return (
     <div class="screen">
@@ -22,7 +54,7 @@ export function Home({ onInfo }: { onInfo: () => void }) {
               class="menu-item"
               onClick={() => {
                 setMenuOpen(false);
-                onInfo();
+                navigate(paths.info());
               }}
             >
               INFO
@@ -31,7 +63,25 @@ export function Home({ onInfo }: { onInfo: () => void }) {
         </>
       )}
 
-      <main class="content" />
+      <main class="content list">
+        {workouts?.length === 0 && <p class="empty">NO WORKOUTS YET</p>}
+        {workouts?.map((w) => (
+          <div class="workout-row" key={w.id}>
+            <button class="list-row" onClick={() => navigate(paths.workout(w.id))}>
+              <span class="list-title">{w.name?.trim() || formatDate(w.date)}</span>
+              {w.name?.trim() && <span class="list-date">{formatDate(w.date)}</span>}
+              <span class="list-sub">{previewText(w, nameOf)}</span>
+            </button>
+            <button class="chip copy-btn" aria-label={`Copy workout from ${formatDate(w.date)}`} onClick={() => copy(w)}>
+              COPY
+            </button>
+          </div>
+        ))}
+      </main>
+
+      <footer class="bottombar">
+        <button onClick={newWorkout}>+ NEW WORKOUT</button>
+      </footer>
     </div>
   );
 }
