@@ -376,8 +376,25 @@ button:active {
 }
 
 .copy-btn {
-  margin-right: 12px;
+  margin-right: 8px;
   padding: 12px 10px;
+}
+
+.trash-btn {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--red);
+  border-color: var(--red);
+}
+
+.pixel-icon {
+  width: 18px;
+  height: 18px;
 }
 
 .picker-tools {

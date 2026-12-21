@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { repo } from '../app-repo';
+import { confirmDialog } from '../components/confirm';
+import { TrashIcon } from '../components/icons';
 import { formatDate } from '../model/dates';
 import type { ExerciseDefinition } from '../model/exercise';
 import type { Workout } from '../model/workout';
@@ -33,6 +35,13 @@ export function Home() {
   async function copy(source: Workout) {
     const w = await repo.copyWorkout(source.id);
     navigate(paths.workout(w.id));
+  }
+
+  async function remove(w: Workout) {
+    const title = w.name?.trim() || formatDate(w.date);
+    if (!(await confirmDialog(`DELETE WORKOUT "${title.toUpperCase()}"?`, 'DELETE'))) return;
+    await repo.deleteWorkout(w.id);
+    setWorkouts((list) => list?.filter((x) => x.id !== w.id) ?? null);
   }
 
   return (
@@ -74,6 +83,9 @@ export function Home() {
             </button>
             <button class="chip copy-btn" aria-label={`Copy workout from ${formatDate(w.date)}`} onClick={() => copy(w)}>
               COPY
+            </button>
+            <button class="icon-btn trash-btn" aria-label={`Delete workout from ${formatDate(w.date)}`} onClick={() => remove(w)}>
+              <TrashIcon />
             </button>
           </div>
         ))}
