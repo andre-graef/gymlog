@@ -1,6 +1,6 @@
 import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
-import { GymLogDB, SCHEMA, checkLocalDb } from './db';
+import { GymLogDB, SCHEMA, checkLocalDb } from '../src/db';
 
 /**
  * Frozen copy of every RELEASED schema version (= deployed to main).

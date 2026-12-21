@@ -18,7 +18,7 @@ export interface SchemaVersion {
 
 /**
  * Append-only list of schema versions. NEVER edit or remove a released entry;
- * add a new version instead. db-schema.test.ts guards this.
+ * add a new version instead. tests/db-schema.test.ts guards this.
  */
 export const SCHEMA: SchemaVersion[] = [{ version: 1, stores: { selfTest: 'id' } }];
 

@@ -7,7 +7,7 @@ These rules keep old data readable and stop versions from breaking each other.
 
 1. **Schema versions are append-only.** Never edit or remove an entry in `SCHEMA` (`src/db.ts`)
    once it is on `main`. Add a new version instead.
-2. **Every new version is also added to `RELEASED`** in `src/db-schema.test.ts`.
+2. **Every new version is also added to `RELEASED`** in `tests/db-schema.test.ts`.
 3. **Every data migration (`upgrade`) gets a test** that creates the old DB with sample data,
    opens it with the current code and checks the transformed records.
 4. `stores` lists only the primary key and **indexed** fields. Non-indexed fields can be
