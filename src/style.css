@@ -75,6 +75,7 @@ h1 {
 button {
   font: inherit;
   font-size: 12px;
+  line-height: 1.6;
   padding: 14px 16px;
   color: var(--shadow);
   background: var(--yellow);
@@ -745,4 +746,82 @@ button.danger {
 
 button.danger:active {
   box-shadow: inset 4px 4px 0 #881400;
+}
+
+/* ---------- Exercise form ---------- */
+
+.content.form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 20px 16px 32px;
+}
+
+.field {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.field-label {
+  display: block;
+  padding: 0;
+  margin-bottom: 10px;
+  font-size: 10px;
+  color: var(--yellow);
+}
+
+.field .hint {
+  margin: -4px 0 10px;
+}
+
+.lock {
+  color: var(--fg);
+  opacity: 0.6;
+}
+
+.chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip[aria-disabled='true'] {
+  opacity: 0.45;
+}
+
+.form-error {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--red);
+}
+
+.search[aria-invalid='true'] {
+  border-color: var(--red);
+}
+
+.create-row .list-title {
+  color: var(--yellow);
+}
+
+.person-icon {
+  width: 16px;
+  height: 20px;
+  margin-right: 8px;
+  vertical-align: -5px;
+  color: var(--yellow);
+}
+
+.dialog-actions.stacked {
+  flex-direction: column;
+}
+
+button.primary {
+  font-size: 10px;
+}
+
+.bottombar button:disabled {
+  opacity: 0.5;
 }

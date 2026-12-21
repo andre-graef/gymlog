@@ -63,6 +63,15 @@ export function Home() {
               class="menu-item"
               onClick={() => {
                 setMenuOpen(false);
+                navigate(paths.exercises());
+              }}
+            >
+              MY EXERCISES
+            </button>
+            <button
+              class="menu-item"
+              onClick={() => {
+                setMenuOpen(false);
                 navigate(paths.info());
               }}
             >

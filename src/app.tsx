@@ -6,6 +6,8 @@ import { AuthError, readTextFile, writeTextFile } from './drive';
 import { ConfirmHost } from './components/confirm';
 import { back, useRoute } from './router';
 import { AddExercise } from './screens/add-exercise';
+import { ExerciseForm } from './screens/exercise-form';
+import { Exercises } from './screens/exercises';
 import { Home } from './screens/home';
 import { Info } from './screens/info';
 import { Splash } from './screens/splash';
@@ -109,6 +111,12 @@ function Screens({ env, sync }: { env: Env; sync: SyncStatus }) {
       return <WorkoutScreen key={route.id} id={route.id} />;
     case 'add-exercise':
       return <AddExercise workoutId={route.workoutId} />;
+    case 'exercises':
+      return <Exercises />;
+    case 'exercise-form': {
+      const { name: _route, ...params } = route;
+      return <ExerciseForm key={location.hash} {...params} />;
+    }
     case 'info':
       return <Info env={env} sync={sync} onClose={() => back()} />;
     default:

@@ -10,6 +10,18 @@ describe('routes', () => {
     expect(parseRoute('#/info')).toEqual({ name: 'info' });
   });
 
+  it('parses exercise screens', () => {
+    expect(parseRoute('#/exercises')).toEqual({ name: 'exercises' });
+    expect(parseRoute('#/exercises/new')).toEqual({ name: 'exercise-form' });
+    expect(parseRoute('#/exercises/abc')).toEqual({ name: 'exercise-form', id: 'abc' });
+    expect(parseRoute(`#${paths.newExercise({ prefillName: 'Landmine Press', addTo: 'w1' })}`)).toEqual({
+      name: 'exercise-form',
+      prefillName: 'Landmine Press',
+      addTo: 'w1',
+    });
+    expect(parseRoute(`#${paths.newExercise({ from: 'x' })}`)).toEqual({ name: 'exercise-form', from: 'x' });
+  });
+
   it('falls back to home for unknown or OAuth hashes', () => {
     expect(parseRoute('#/nope')).toEqual({ name: 'home' });
     expect(parseRoute('#access_token=x&state=y')).toEqual({ name: 'home' });

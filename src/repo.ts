@@ -134,12 +134,22 @@ export class Repo {
   }
 
   async isExerciseUsed(id: string): Promise<boolean> {
-    const count = await this.db.workouts
+    return (await this.countWorkoutsUsing(id)) > 0;
+  }
+
+  /** Number of (not deleted) workouts that contain the exercise. */
+  async countWorkoutsUsing(id: string): Promise<number> {
+    return this.db.workouts
       .where('exerciseIds')
       .equals(id)
       .filter((w) => !w.deletedAt)
       .count();
-    return count > 0;
+  }
+
+  /** Custom exercises only (not deleted), sorted by name. */
+  async listCustomExercises(): Promise<CustomExercise[]> {
+    const custom = (await this.db.exercises.toArray()).filter((e) => !e.deletedAt);
+    return custom.sort((a, b) => a.name.localeCompare(b.name));
   }
 
   async createCustomExercise(input: ExerciseInput): Promise<ExerciseResult> {
@@ -164,9 +174,9 @@ export class Repo {
     const current = await this.db.exercises.get(id);
     if (!current || current.deletedAt) return { ok: false, reason: 'not-found' };
 
-    const lockedChanges = LOCKED_WHEN_USED.filter(
-      (f) => f in changes && (changes[f] ?? undefined) !== (current[f] ?? undefined),
-    );
+    // perSide: "not set" and false mean the same.
+    const norm = (f: LockedField, v: unknown) => (f === 'perSide' ? !!v : v);
+    const lockedChanges = LOCKED_WHEN_USED.filter((f) => f in changes && norm(f, changes[f]) !== norm(f, current[f]));
     if (lockedChanges.length > 0 && (await this.isExerciseUsed(id))) {
       return { ok: false, reason: 'in-use', fields: lockedChanges };
     }

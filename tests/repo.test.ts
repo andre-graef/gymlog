@@ -155,6 +155,15 @@ describe('custom exercises', () => {
     });
   });
 
+  it('treats per-side "not set" and false as equal (no false lock)', async () => {
+    const r = await repo.createCustomExercise(input);
+    if (!r.ok) throw new Error();
+    await repo.saveWorkout(addExecution(await repo.createWorkout(), r.exercise));
+    expect(await repo.updateCustomExercise(r.exercise.id, { ...input, perSide: false, name: 'Landmine Press' })).toMatchObject({ ok: true });
+    expect(await repo.countWorkoutsUsing(r.exercise.id)).toBe(1);
+    expect((await repo.listCustomExercises()).map((e) => e.name)).toEqual(['Landmine Press']);
+  });
+
   it('soft-deletes: hidden from picker, name still available for history', async () => {
     const r = await repo.createCustomExercise(input);
     if (!r.ok) throw new Error();

@@ -21,9 +21,9 @@ export function navigate(path: string, opts: { replace?: boolean } = {}): void {
   emit();
 }
 
-/** Goes to the previous screen. If there is none (e.g. app opened on a deep link), goes to `fallback`. */
-export function back(fallback = '/'): void {
-  if (depth() > 0) history.back();
+/** Goes back `steps` screens. If that is not possible (e.g. app opened on a deep link), goes to `fallback`. */
+export function back(fallback = '/', steps = 1): void {
+  if (depth() >= steps) history.go(-steps);
   else navigate(fallback, { replace: true });
 }
 

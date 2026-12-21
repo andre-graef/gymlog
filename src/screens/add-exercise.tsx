@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'preact/hooks';
 import { repo } from '../app-repo';
+import { PersonIcon } from '../components/icons';
 import { type ExerciseDefinition, MUSCLES, type Muscle } from '../model/exercise';
+import { label } from '../model/labels';
 import { addExecution } from '../model/workout-ops';
-import { back } from '../router';
+import { isBuiltIn } from '../repo';
+import { back, navigate } from '../router';
+import { paths } from '../routes';
 import { flushSaves } from '../save-queue';
 import { SCROLL_TO_END_KEY } from './workout';
 
 type Filter = 'all' | 'cardio' | Muscle;
 const FILTERS: Filter[] = ['all', ...MUSCLES, 'cardio'];
 const RECENT_COUNT = 8;
-
-const label = (f: string) => f.replace('-', ' ').toUpperCase();
 
 export function AddExercise({ workoutId }: { workoutId: string }) {
   const [all, setAll] = useState<ExerciseDefinition[]>([]);
@@ -89,6 +91,13 @@ export function AddExercise({ workoutId }: { workoutId: string }) {
           <ExerciseRow key={e.id} exercise={e} onPick={pick} />
         ))}
         {all.length > 0 && matches.length === 0 && <p class="empty">NOTHING FOUND</p>}
+        <button
+          class="list-row create-row"
+          onClick={() => navigate(paths.newExercise({ prefillName: query.trim() || undefined, addTo: workoutId }))}
+        >
+          <span class="list-title">{query.trim() ? `+ CREATE "${query.trim()}"` : '+ CREATE NEW EXERCISE'}</span>
+          <span class="list-sub">YOUR OWN EXERCISE</span>
+        </button>
       </main>
     </div>
   );
@@ -101,7 +110,10 @@ function ExerciseRow({ exercise: e, onPick }: { exercise: ExerciseDefinition; on
     .join(' · ');
   return (
     <button class="list-row" onClick={() => onPick(e)}>
-      <span class="list-title">{e.name}</span>
+      <span class="list-title">
+        {!isBuiltIn(e.id) && <PersonIcon label="Custom exercise" />}
+        {e.name}
+      </span>
       <span class="list-sub">{details}</span>
     </button>
   );
