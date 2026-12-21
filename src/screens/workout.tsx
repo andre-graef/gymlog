@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { repo } from '../app-repo';
 import { confirmDialog } from '../components/confirm';
+import { CrownIcon, TrophyIcon } from '../components/icons';
 import { Stepper } from '../components/stepper';
+import { workoutPRs } from '../model/records';
 import { formatDate } from '../model/dates';
 import type { ExerciseDefinition } from '../model/exercise';
 import {
@@ -38,7 +40,10 @@ export function WorkoutScreen({ id }: { id: string }) {
   const [w, setW] = useState<Workout | null>(null);
   const [exercises, setExercises] = useState<Map<string, ExerciseDefinition>>(new Map());
   const [openId, setOpenId] = useState<string | null>(null);
-  const dirty = useRef(false);
+  /** Other workouts with the same exercises, for PRs. */
+  const [others, setOthers] = useState<Workout[]>([]);
+  /** Latest workout, updated synchronously so every change is queued for saving immediately. */
+  const latest = useRef<Workout | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -51,7 +56,9 @@ export function WorkoutScreen({ id }: { id: string }) {
         return;
       }
       setExercises(map);
+      latest.current = workout;
       setW(workout);
+      setOthers(await repo.workoutsWithExercises(workout.exerciseIds));
 
       // Which exercise is open: the newly added one, else the one open before, else the first.
       const ids = workout.executions.map((e) => e.id);
@@ -72,9 +79,6 @@ export function WorkoutScreen({ id }: { id: string }) {
     };
   }, [id]);
 
-  useEffect(() => {
-    if (w && dirty.current) queueSave(w);
-  }, [w]);
 
   useEffect(() => {
     if (openId) sessionStorage.setItem(openKey(id), openId);
@@ -92,9 +96,15 @@ export function WorkoutScreen({ id }: { id: string }) {
   };
 
   const change = (fn: Change) => {
-    dirty.current = true;
-    setW((prev) => (prev ? fn(prev) : prev));
+    if (!latest.current) return;
+    const next = fn(latest.current);
+    latest.current = next;
+    setW(next);
+    queueSave(next);
   };
+
+  // Recalculated on every change, so a PR icon appears as soon as you dial past your best.
+  const records = useMemo(() => (w ? workoutPRs(w, others) : null), [w, others]);
 
   if (!w) return <div class="screen" />;
 
@@ -150,6 +160,7 @@ export function WorkoutScreen({ id }: { id: string }) {
             isLast={i === w.executions.length - 1}
             open={e.id === openId}
             onToggle={() => toggle(e.id)}
+            pr={records?.prs.get(e.id)}
             change={change}
           />
         ))}
@@ -186,10 +197,12 @@ interface CardProps {
   isLast: boolean;
   open: boolean;
   onToggle: () => void;
+  /** PRs set in this execution: 🏆 on the best set, 👑 for the total. */
+  pr?: { setIndex: number; total: boolean };
   change: (fn: Change) => void;
 }
 
-function ExecutionCard({ execution: e, exercise, isFirst, isLast, open, onToggle, change }: CardProps) {
+function ExecutionCard({ execution: e, exercise, isFirst, isLast, open, onToggle, pr, change }: CardProps) {
   const name = exercise?.name ?? 'Unknown exercise';
   const bodyweight = e.kind === 'strength' && e.sets.length > 0 && e.sets.every((s) => s.bodyweight);
 
@@ -210,7 +223,10 @@ function ExecutionCard({ execution: e, exercise, isFirst, isLast, open, onToggle
         {open ? 'v' : '>'}
       </span>
       <span>
-        <h2>{name}</h2>
+        <h2>
+          {name}
+          {pr?.total && <CrownIcon label="Volume record" />}
+        </h2>
         {open && exercise?.perSide && <p class="hint">PER SIDE</p>}
       </span>
     </button>
@@ -278,7 +294,7 @@ function ExecutionCard({ execution: e, exercise, isFirst, isLast, open, onToggle
 
       {e.sets.map((s, i) => (
         <div class={e.kind === 'timed' ? 'set-row single' : 'set-row'} key={i}>
-          <span class="set-no">{i + 1}</span>
+          <span class="set-no">{pr?.setIndex === i ? <TrophyIcon label={`Set ${i + 1}: best set record`} /> : i + 1}</span>
           {e.kind === 'strength' && <StrengthInputs set={s as StrengthSet} index={i} executionId={e.id} change={change} />}
           {e.kind === 'cardio' && <CardioInputs set={s as CardioSet} index={i} executionId={e.id} change={change} />}
           {e.kind === 'timed' && <TimedInputs set={s as TimedSet} index={i} executionId={e.id} change={change} />}

@@ -8,6 +8,8 @@ describe('routes', () => {
     expect(parseRoute('#/workout/abc')).toEqual({ name: 'workout', id: 'abc' });
     expect(parseRoute('#/workout/abc/add')).toEqual({ name: 'add-exercise', workoutId: 'abc' });
     expect(parseRoute('#/info')).toEqual({ name: 'info' });
+    expect(parseRoute('#/records')).toEqual({ name: 'records' });
+    expect(parseRoute('#/help')).toEqual({ name: 'help' });
   });
 
   it('parses exercise screens', () => {

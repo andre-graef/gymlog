@@ -88,6 +88,13 @@ export class Repo {
     await this.db.workouts.put({ ...w, deletedAt: t, updatedAt: t, deviceId: this.deviceId });
   }
 
+  /** All (not deleted) workouts containing any of the exercises. For PR calculation. */
+  async workoutsWithExercises(exerciseIds: string[]): Promise<Workout[]> {
+    if (exerciseIds.length === 0) return [];
+    const list = await this.db.workouts.where('exerciseIds').anyOf(exerciseIds).distinct().toArray();
+    return list.filter((w) => !w.deletedAt);
+  }
+
   /** Removes workouts without exercises, name and note (e.g. "new workout" opened and left). Returns how many. */
   async deleteEmptyWorkouts(): Promise<number> {
     const empty = (await this.listWorkouts()).filter((w) => w.executions.length === 0 && !w.name?.trim() && !w.note?.trim());

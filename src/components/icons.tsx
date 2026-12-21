@@ -27,3 +27,40 @@ export function PersonIcon({ label }: { label?: string }) {
     </svg>
   );
 }
+
+/** 10x10 trophy: best set (🏆). */
+export function TrophyIcon({ label }: { label?: string }) {
+  return (
+    <svg
+      class="pixel-icon pr-icon"
+      viewBox="0 0 10 10"
+      shape-rendering="crispEdges"
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : 'true'}
+    >
+      <path fill="#f8b800" d="M0 0h10v1H0zM0 1h1v1H0zM2 1h1v1H2zM4 1h4v1H4zM9 1h1v1H9zM0 2h1v1H0zM2 2h1v1H2zM4 2h4v1H4zM9 2h1v1H9zM1 3h8v1H1zM2 4h4v1H2zM3 5h2v1H3zM4 6h1v1H4zM4 7h1v1H4zM2 8h4v1H2z" />
+      <path fill="#ac7c00" d="M6 4h2v1H6zM5 5h2v1H5zM5 6h1v1H5zM5 7h1v1H5zM6 8h2v1H6zM2 9h6v1H2z" />
+      <path fill="#fcfcfc" d="M3 1h1v1H3zM3 2h1v1H3z" />
+    </svg>
+  );
+}
+
+/** 10x10 crown: best total / volume (👑). */
+export function CrownIcon({ label }: { label?: string }) {
+  return (
+    <svg
+      class="pixel-icon pr-icon"
+      viewBox="0 0 10 10"
+      shape-rendering="crispEdges"
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : 'true'}
+    >
+      <path fill="#f8b800" d="M0 1h1v1H0zM4 1h2v1H4zM9 1h1v1H9zM0 2h2v1H0zM3 2h4v1H3zM8 2h2v1H8zM0 3h10v1H0zM0 4h2v1H0zM3 4h7v1H3zM0 5h4v1H0zM6 5h4v1H6zM0 6h8v1H0z" />
+      <path fill="#ac7c00" d="M8 6h2v1H8zM0 7h10v1H0z" />
+      <path fill="#fcfcfc" d="M2 4h1v1H2z" />
+      <path fill="#f83800" d="M4 5h2v1H4z" />
+    </svg>
+  );
+}

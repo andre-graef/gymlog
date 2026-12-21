@@ -72,6 +72,24 @@ export function Home() {
               class="menu-item"
               onClick={() => {
                 setMenuOpen(false);
+                navigate(paths.records());
+              }}
+            >
+              RECORDS
+            </button>
+            <button
+              class="menu-item"
+              onClick={() => {
+                setMenuOpen(false);
+                navigate(paths.help());
+              }}
+            >
+              HELP
+            </button>
+            <button
+              class="menu-item"
+              onClick={() => {
+                setMenuOpen(false);
                 navigate(paths.info());
               }}
             >

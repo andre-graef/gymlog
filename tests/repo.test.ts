@@ -88,6 +88,15 @@ describe('helpers for screens', () => {
     expect(ids).toEqual(expect.arrayContaining([withNote.id, withName.id, withExercise.id]));
   });
 
+  it('finds workouts containing any of the given exercises, without duplicates', async () => {
+    const a = await repo.saveWorkout(addExecution(addExecution(await repo.createWorkout(), ex('plank')), ex('dip')));
+    await repo.saveWorkout(addExecution(await repo.createWorkout(), ex('crunch')));
+    const deleted = await repo.saveWorkout(addExecution(await repo.createWorkout(), ex('plank')));
+    await repo.deleteWorkout(deleted.id);
+    expect((await repo.workoutsWithExercises(['plank', 'dip'])).map((w) => w.id)).toEqual([a.id]);
+    expect(await repo.workoutsWithExercises([])).toEqual([]);
+  });
+
   it('lists recently used exercises, newest first, unique', async () => {
     await repo.saveWorkout(addExecution(addExecution(await repo.createWorkout('2026-12-01'), ex('plank')), ex('dip')));
     await repo.saveWorkout(addExecution(addExecution(await repo.createWorkout('2026-12-10'), ex('bench-press')), ex('plank')));
