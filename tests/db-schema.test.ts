@@ -9,6 +9,10 @@ import { GymLogDB, SCHEMA, checkLocalDb } from '../src/db';
  */
 const RELEASED: { version: number; stores: Record<string, string | null> }[] = [
   { version: 1, stores: { selfTest: 'id' } },
+  {
+    version: 2,
+    stores: { workouts: 'id, [date+createdAt], updatedAt, *exerciseIds', exercises: 'id, updatedAt' },
+  },
 ];
 
 let dbCounter = 0;

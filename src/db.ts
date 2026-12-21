@@ -1,6 +1,7 @@
-// Local browser database (IndexedDB via Dexie). Will hold workouts later.
+// Local browser database (IndexedDB via Dexie).
 // Rules for changing the schema: see docs/data-rules.md.
 import Dexie, { type Table } from 'dexie';
+import type { CustomExercise, Workout } from './model/workout';
 
 interface SelfTest {
   id: string;
@@ -20,10 +21,23 @@ export interface SchemaVersion {
  * Append-only list of schema versions. NEVER edit or remove a released entry;
  * add a new version instead. tests/db-schema.test.ts guards this.
  */
-export const SCHEMA: SchemaVersion[] = [{ version: 1, stores: { selfTest: 'id' } }];
+export const SCHEMA: SchemaVersion[] = [
+  { version: 1, stores: { selfTest: 'id' } },
+  {
+    version: 2,
+    stores: {
+      // [date+createdAt]: list newest first, several per day. *exerciseIds: multi-entry, "workouts containing X".
+      workouts: 'id, [date+createdAt], updatedAt, *exerciseIds',
+      exercises: 'id, updatedAt',
+    },
+  },
+];
 
 export class GymLogDB extends Dexie {
   selfTest!: Table<SelfTest, string>;
+  workouts!: Table<Workout, string>;
+  /** Custom exercises only. Built-ins live in src/data/exercises.ts. */
+  exercises!: Table<CustomExercise, string>;
 
   constructor(name = 'gymlog') {
     super(name);
