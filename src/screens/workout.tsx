@@ -23,16 +23,22 @@ import { back, navigate } from '../router';
 import { paths } from '../routes';
 import { flushSaves, queueSave } from '../save-queue';
 
-/** Set by the add-exercise screen so we scroll to the newly added exercise. */
+/** Set by the add-exercise screen: open (and scroll to) the newly added exercise. */
 export const SCROLL_TO_END_KEY = 'gymlog.scrollToEnd';
+
+/** Remembers the open exercise per workout across reloads and the add-exercise screen. */
+const openKey = (workoutId: string) => `gymlog.openExecution.${workoutId}`;
+
+const scrollToCard = (executionId: string) =>
+  requestAnimationFrame(() => document.getElementById(`ex-${executionId}`)?.scrollIntoView({ block: 'start' }));
 
 type Change = (w: Workout) => Workout;
 
 export function WorkoutScreen({ id }: { id: string }) {
   const [w, setW] = useState<Workout | null>(null);
   const [exercises, setExercises] = useState<Map<string, ExerciseDefinition>>(new Map());
+  const [openId, setOpenId] = useState<string | null>(null);
   const dirty = useRef(false);
-  const contentRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -46,6 +52,19 @@ export function WorkoutScreen({ id }: { id: string }) {
       }
       setExercises(map);
       setW(workout);
+
+      // Which exercise is open: the newly added one, else the one open before, else the first.
+      const ids = workout.executions.map((e) => e.id);
+      const stored = sessionStorage.getItem(openKey(id));
+      let open: string | null;
+      if (sessionStorage.getItem(SCROLL_TO_END_KEY)) {
+        sessionStorage.removeItem(SCROLL_TO_END_KEY);
+        open = ids[ids.length - 1] ?? null;
+        if (open) scrollToCard(open);
+      } else {
+        open = stored && ids.includes(stored) ? stored : (ids[0] ?? null);
+      }
+      setOpenId(open);
     })();
     return () => {
       cancelled = true;
@@ -58,12 +77,19 @@ export function WorkoutScreen({ id }: { id: string }) {
   }, [w]);
 
   useEffect(() => {
-    if (w && sessionStorage.getItem(SCROLL_TO_END_KEY)) {
-      sessionStorage.removeItem(SCROLL_TO_END_KEY);
-      const cards = contentRef.current?.querySelectorAll('.exercise-card');
-      cards?.[cards.length - 1]?.scrollIntoView({ block: 'start' });
+    if (openId) sessionStorage.setItem(openKey(id), openId);
+    else sessionStorage.removeItem(openKey(id));
+  }, [openId]);
+
+  /** Tapping a title: open it (others close) or close it if it is already open. */
+  const toggle = (executionId: string) => {
+    if (openId === executionId) {
+      setOpenId(null);
+    } else {
+      setOpenId(executionId);
+      scrollToCard(executionId);
     }
-  }, [w !== null]);
+  };
 
   const change = (fn: Change) => {
     dirty.current = true;
@@ -99,7 +125,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         </button>
       </header>
 
-      <main class="content workout" ref={contentRef}>
+      <main class="content workout">
         <input
           class="workout-name"
           type="text"
@@ -122,6 +148,8 @@ export function WorkoutScreen({ id }: { id: string }) {
             exercise={exercises.get(e.exerciseId)}
             isFirst={i === 0}
             isLast={i === w.executions.length - 1}
+            open={e.id === openId}
+            onToggle={() => toggle(e.id)}
             change={change}
           />
         ))}
@@ -156,10 +184,12 @@ interface CardProps {
   exercise: ExerciseDefinition | undefined;
   isFirst: boolean;
   isLast: boolean;
+  open: boolean;
+  onToggle: () => void;
   change: (fn: Change) => void;
 }
 
-function ExecutionCard({ execution: e, exercise, isFirst, isLast, change }: CardProps) {
+function ExecutionCard({ execution: e, exercise, isFirst, isLast, open, onToggle, change }: CardProps) {
   const name = exercise?.name ?? 'Unknown exercise';
   const bodyweight = e.kind === 'strength' && e.sets.length > 0 && e.sets.every((s) => s.bodyweight);
 
@@ -174,20 +204,46 @@ function ExecutionCard({ execution: e, exercise, isFirst, isLast, change }: Card
     if (await confirmDialog(`REMOVE ${name.toUpperCase()} FROM THIS WORKOUT?`, 'REMOVE')) change((w) => removeExecution(w, e.id));
   };
 
+  const title = (
+    <button class="exercise-title" aria-expanded={open} onClick={onToggle}>
+      <span class="chevron" aria-hidden="true">
+        {open ? 'v' : '>'}
+      </span>
+      <span>
+        <h2>{name}</h2>
+        {open && exercise?.perSide && <p class="hint">PER SIDE</p>}
+      </span>
+    </button>
+  );
+
+  const moveButtons = (
+    <>
+      <button class="icon-btn" aria-label={`Move ${name} up`} disabled={isFirst} onClick={() => change((w) => moveExecution(w, e.id, -1))}>
+        ^
+      </button>
+      <button class="icon-btn" aria-label={`Move ${name} down`} disabled={isLast} onClick={() => change((w) => moveExecution(w, e.id, 1))}>
+        v
+      </button>
+    </>
+  );
+
+  if (!open) {
+    return (
+      <section class="exercise-card collapsed" id={`ex-${e.id}`}>
+        <header class="exercise-head">
+          {title}
+          <div class="exercise-actions">{moveButtons}</div>
+        </header>
+      </section>
+    );
+  }
+
   return (
-    <section class="exercise-card">
+    <section class="exercise-card" id={`ex-${e.id}`}>
       <header class="exercise-head">
-        <div>
-          <h2>{name}</h2>
-          {exercise?.perSide && <p class="hint">PER SIDE</p>}
-        </div>
+        {title}
         <div class="exercise-actions">
-          <button class="icon-btn" aria-label="Move up" disabled={isFirst} onClick={() => change((w) => moveExecution(w, e.id, -1))}>
-            ^
-          </button>
-          <button class="icon-btn" aria-label="Move down" disabled={isLast} onClick={() => change((w) => moveExecution(w, e.id, 1))}>
-            v
-          </button>
+          {moveButtons}
           <button class="icon-btn" aria-label={`Remove ${name}`} onClick={remove}>
             X
           </button>
