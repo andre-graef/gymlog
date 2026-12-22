@@ -29,6 +29,8 @@ export type StartupStatus =
   | { kind: 'loading'; text: string }
   | { kind: 'login' }
   | { kind: 'success' }
+  /** No connection: not an error, the app works offline and syncs later. */
+  | { kind: 'offline' }
   | { kind: 'error'; text: string };
 
 export function App() {
@@ -41,6 +43,7 @@ export function App() {
     setSync({ kind: 'loading', text: 'SYNCING...' });
     const result = await requestSync();
     if (result.status === 'ok') return setSync({ kind: 'success' });
+    if (result.status === 'offline') return setSync({ kind: 'offline' });
     if (result.status === 'login-needed') {
       // Fresh token rejected right away (e.g. access revoked): ask, don't redirect in a loop.
       if (justLoggedIn) return setSync({ kind: 'login' });
@@ -83,7 +86,7 @@ export function App() {
 
   // Splash stays for at least SPLASH_MIN_MS and until the sync has finished (success or failure).
   // It only blocks when a login is needed.
-  const syncFinished = sync.kind === 'success' || sync.kind === 'error';
+  const syncFinished = sync.kind === 'success' || sync.kind === 'error' || sync.kind === 'offline';
   if (!env || !splashTimeUp || !syncFinished) {
     return <Splash sync={sync} onLogin={() => login(false)} />;
   }

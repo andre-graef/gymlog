@@ -52,25 +52,6 @@ h1 {
   letter-spacing: 2px;
 }
 
-.box {
-  width: 100%;
-  max-width: 300px;
-  min-height: 88px;
-  padding: 14px 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  background: var(--panel);
-  border: 4px solid var(--fg);
-  box-shadow: 0 0 0 4px var(--shadow), 8px 8px 0 4px var(--shadow);
-}
-
-.box p {
-  margin: 0;
-  line-height: 1.6;
-}
 
 button {
   font: inherit;
@@ -99,6 +80,7 @@ button:active {
   font-size: 14px;
 }
 
+
 .small {
   font-size: 9px;
   word-break: break-word;
@@ -106,10 +88,10 @@ button:active {
 }
 
 .coming {
+  max-width: 300px;
   font-size: 10px;
   line-height: 1.8;
   color: var(--yellow);
-  animation: blink 1.2s steps(2, start) infinite;
 }
 
 .blink {
