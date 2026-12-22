@@ -965,3 +965,21 @@ button.primary {
   height: 14px;
   vertical-align: -2px;
 }
+
+/* ---------- HOW TO button (under X) ---------- */
+
+/* Open card: ^ v X in the first row, ? below X. */
+.exercise-card:not(.collapsed) .exercise-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 36px);
+  gap: 4px;
+}
+
+.howto-btn {
+  grid-column: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}

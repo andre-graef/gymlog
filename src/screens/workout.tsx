@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { repo } from '../app-repo';
 import { confirmDialog } from '../components/confirm';
 import { CrownIcon, TrophyIcon } from '../components/icons';
+import { howToUrl } from '../model/how-to';
 import { Stepper } from '../components/stepper';
 import { workoutPRs } from '../model/records';
 import { formatDate } from '../model/dates';
@@ -267,6 +268,17 @@ function ExecutionCard({ execution: e, exercise, isFirst, isLast, open, onToggle
           <button class="icon-btn" aria-label={`Remove ${name}`} onClick={remove}>
             X
           </button>
+          {exercise && (
+            <a
+              class="icon-btn howto-btn"
+              href={howToUrl(exercise.name)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`How to do ${name} (YouTube)`}
+            >
+              ?
+            </a>
+          )}
         </div>
       </header>
 

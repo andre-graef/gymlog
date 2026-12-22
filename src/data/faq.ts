@@ -58,6 +58,14 @@ export const FAQ: readonly FaqItem[] = [
     ],
   },
   {
+    id: 'how-to',
+    question: 'How do I learn the right form?',
+    answer: [
+      'Open an exercise in your workout and tap the ? below the X. It opens a YouTube search for that exercise, so you can pick a video. This needs internet.',
+      'It works for your own exercises too - it searches by their name.',
+    ],
+  },
+  {
     id: 'per-side',
     question: 'What does PER SIDE mean?',
     answer: ['The value is per side: the weight of one dumbbell, or the time for one side of a stretch.'],
