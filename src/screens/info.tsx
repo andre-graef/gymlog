@@ -15,6 +15,9 @@ export function Info({ env, sync, onClose }: { env: Env; sync: SyncStatus; onClo
     <div class="screen">
       <header class="topbar">
         <span class="topbar-title">INFO</span>
+        <button class="topbar-btn" onClick={onClose}>
+          BACK
+        </button>
       </header>
 
       <main class="content">
@@ -35,10 +38,6 @@ export function Info({ env, sync, onClose }: { env: Env; sync: SyncStatus; onClo
           </dd>
         </dl>
       </main>
-
-      <footer class="bottombar">
-        <button onClick={onClose}>CLOSE</button>
-      </footer>
     </div>
   );
 }
