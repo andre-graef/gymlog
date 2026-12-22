@@ -16,7 +16,7 @@ import { WorkoutScreen } from './screens/workout';
 import { SYNC_PROBLEMS } from './sync/messages';
 import { requestSync } from './sync/scheduler';
 
-const SPLASH_MIN_MS = 2000;
+const SPLASH_MIN_MS = 4000;
 
 export interface Env {
   device: DeviceInfo;
