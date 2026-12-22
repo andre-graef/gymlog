@@ -206,10 +206,14 @@ function ExecutionCard({ execution: e, exercise, isFirst, isLast, open, onToggle
   const name = exercise?.name ?? 'Unknown exercise';
   const bodyweight = e.kind === 'strength' && e.sets.length > 0 && e.sets.every((s) => s.bodyweight);
 
-  const toggleBodyweight = () =>
+  /** Switches all sets. Back to KG: negative (assisted) weights become 0. */
+  const setBodyweight = (on: boolean) =>
     change((w) => {
       let next = w;
-      e.sets.forEach((_, i) => (next = updateSet<StrengthSet>(next, e.id, i, { bodyweight: !bodyweight })));
+      e.sets.forEach((s, i) => {
+        const weightKg = on ? (s as StrengthSet).weightKg : Math.max(0, (s as StrengthSet).weightKg);
+        next = updateSet<StrengthSet>(next, e.id, i, { bodyweight: on, weightKg });
+      });
       return next;
     });
 
@@ -269,9 +273,14 @@ function ExecutionCard({ execution: e, exercise, isFirst, isLast, open, onToggle
       {e.kind === 'strength' && (
         <div class="set-head">
           <span />
-          <button class={bodyweight ? 'chip active' : 'chip'} onClick={toggleBodyweight} aria-pressed={bodyweight}>
-            {bodyweight ? 'BW +KG' : 'KG'}
-          </button>
+          <div class="segmented" role="radiogroup" aria-label="Weight type">
+            <button role="radio" aria-checked={!bodyweight} class={bodyweight ? '' : 'active'} onClick={() => setBodyweight(false)}>
+              KG
+            </button>
+            <button role="radio" aria-checked={bodyweight} class={bodyweight ? 'active' : ''} onClick={() => setBodyweight(true)}>
+              BW
+            </button>
+          </div>
           <span>REPS</span>
           <span />
         </div>

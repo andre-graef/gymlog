@@ -48,11 +48,13 @@ export const FAQ: readonly FaqItem[] = [
     answer: ['It adds a set with the same values as your last set, so you only need to adjust what changed.'],
   },
   {
-    id: 'bodyweight',
-    question: 'How do I log bodyweight exercises?',
+    id: 'kg-button',
+    question: 'What is the KG | BW switch above the weights?',
     answer: [
-      'Tap KG above the sets to switch to BW +KG. The weight is then the weight you add, e.g. +10 on a dip belt. 0 means bodyweight only.',
-      'For assisted machines use a negative value, e.g. -20.',
+      'It switches between normal weight and bodyweight for all sets of this exercise.',
+      'KG: the number is the weight you lift, e.g. 60 on a barbell.',
+      'BW: the number is the weight you ADD to your body, e.g. +10 on a dip belt. 0 means bodyweight only, a negative value means assisted (e.g. -20 on an assisted pull-up machine).',
+      'Bodyweight exercises like pull-ups start on BW automatically.',
     ],
   },
   {

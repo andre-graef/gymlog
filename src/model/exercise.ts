@@ -1,13 +1,18 @@
+/** Never remove or rename an entry: exercises refer to them. tests/exercises.test.ts guards this. */
 export const MUSCLES = [
   'chest',
   'back',
+  'traps',
   'shoulders',
   'biceps',
   'triceps',
   'forearms',
   'abs',
+  'obliques',
   'lower-back',
   'glutes',
+  'hip-flexors',
+  'adductors',
   'quads',
   'hamstrings',
   'calves',

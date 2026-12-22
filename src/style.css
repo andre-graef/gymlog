@@ -570,10 +570,34 @@ button:active {
   text-align: center;
 }
 
-.set-head .chip {
+.segmented {
   justify-self: center;
-  padding: 6px 8px;
+  display: flex;
+  border: 3px solid var(--fg);
+}
+
+.segmented button {
+  padding: 6px 10px;
   font-size: 8px;
+  line-height: 1.4;
+  color: var(--fg);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.segmented button + button {
+  border-left: 3px solid var(--fg);
+}
+
+.segmented button.active {
+  color: var(--shadow);
+  background: var(--yellow);
+}
+
+.segmented button:active {
+  transform: none;
+  box-shadow: none;
 }
 
 .set-row {

@@ -23,6 +23,11 @@ export const BUILT_IN_EXERCISES: readonly ExerciseDefinition[] = [
   { id: 'seated-cable-row', name: 'Seated Cable Row', kind: 'strength', primaryMuscle: 'back', secondaryMuscles: ['biceps'], equipment: 'cable' },
   { id: 't-bar-row', name: 'T-Bar Row', kind: 'strength', primaryMuscle: 'back', secondaryMuscles: ['biceps', 'lower-back'], equipment: 'barbell' },
 
+  // Traps
+  { id: 'barbell-shrug', name: 'Barbell Shrug', kind: 'strength', primaryMuscle: 'traps', secondaryMuscles: ['forearms'], equipment: 'barbell' },
+  { id: 'dumbbell-shrug', name: 'Dumbbell Shrug', kind: 'strength', primaryMuscle: 'traps', secondaryMuscles: ['forearms'], equipment: 'dumbbell', perSide: true },
+  { id: 'upright-row', name: 'Upright Row', kind: 'strength', primaryMuscle: 'traps', secondaryMuscles: ['shoulders'], equipment: 'barbell' },
+
   // Shoulders
   { id: 'overhead-press', name: 'Overhead Press', kind: 'strength', primaryMuscle: 'shoulders', secondaryMuscles: ['triceps'], equipment: 'barbell' },
   { id: 'dumbbell-shoulder-press', name: 'Dumbbell Shoulder Press', kind: 'strength', primaryMuscle: 'shoulders', secondaryMuscles: ['triceps'], equipment: 'dumbbell', perSide: true },
@@ -54,10 +59,14 @@ export const BUILT_IN_EXERCISES: readonly ExerciseDefinition[] = [
   // Abs
   { id: 'crunch', name: 'Crunch', kind: 'strength', primaryMuscle: 'abs', equipment: 'bodyweight' },
   { id: 'cable-crunch', name: 'Cable Crunch', kind: 'strength', primaryMuscle: 'abs', equipment: 'cable' },
-  { id: 'hanging-leg-raise', name: 'Hanging Leg Raise', kind: 'strength', primaryMuscle: 'abs', equipment: 'bodyweight' },
+  { id: 'hanging-leg-raise', name: 'Hanging Leg Raise', kind: 'strength', primaryMuscle: 'abs', secondaryMuscles: ['hip-flexors'], equipment: 'bodyweight' },
   { id: 'ab-wheel-rollout', name: 'Ab Wheel Rollout', kind: 'strength', primaryMuscle: 'abs', equipment: 'bodyweight' },
   { id: 'plank', name: 'Plank', kind: 'timed', primaryMuscle: 'abs', equipment: 'bodyweight' },
-  { id: 'side-plank', name: 'Side Plank', kind: 'timed', primaryMuscle: 'abs', equipment: 'bodyweight', perSide: true },
+  { id: 'side-plank', name: 'Side Plank', kind: 'timed', primaryMuscle: 'obliques', secondaryMuscles: ['abs'], equipment: 'bodyweight', perSide: true },
+
+  // Obliques
+  { id: 'russian-twist', name: 'Russian Twist', kind: 'strength', primaryMuscle: 'obliques', secondaryMuscles: ['abs'], equipment: 'bodyweight' },
+  { id: 'cable-woodchopper', name: 'Cable Woodchopper', kind: 'strength', primaryMuscle: 'obliques', secondaryMuscles: ['abs', 'shoulders'], equipment: 'cable', perSide: true },
 
   // Lower back
   { id: 'deadlift', name: 'Deadlift', kind: 'strength', primaryMuscle: 'lower-back', secondaryMuscles: ['glutes', 'hamstrings', 'back'], equipment: 'barbell' },
@@ -69,6 +78,15 @@ export const BUILT_IN_EXERCISES: readonly ExerciseDefinition[] = [
   { id: 'glute-bridge', name: 'Glute Bridge', kind: 'strength', primaryMuscle: 'glutes', secondaryMuscles: ['hamstrings'], equipment: 'bodyweight' },
   { id: 'cable-kickback', name: 'Cable Kickback', kind: 'strength', primaryMuscle: 'glutes', equipment: 'cable', perSide: true },
   { id: 'hip-abduction-machine', name: 'Hip Abduction Machine', kind: 'strength', primaryMuscle: 'glutes', equipment: 'machine' },
+
+  // Hip flexors
+  { id: 'lying-leg-raise', name: 'Lying Leg Raise', kind: 'strength', primaryMuscle: 'hip-flexors', secondaryMuscles: ['abs'], equipment: 'bodyweight' },
+  { id: 'couch-stretch', name: 'Couch Stretch', kind: 'timed', primaryMuscle: 'hip-flexors', secondaryMuscles: ['quads'], equipment: 'none', perSide: true },
+
+  // Adductors
+  { id: 'hip-adduction-machine', name: 'Hip Adduction Machine', kind: 'strength', primaryMuscle: 'adductors', equipment: 'machine' },
+  { id: 'copenhagen-plank', name: 'Copenhagen Plank', kind: 'timed', primaryMuscle: 'adductors', secondaryMuscles: ['obliques'], equipment: 'bodyweight', perSide: true },
+  { id: 'sumo-squat', name: 'Sumo Squat', kind: 'strength', primaryMuscle: 'adductors', secondaryMuscles: ['quads', 'glutes'], equipment: 'dumbbell' },
 
   // Quads
   { id: 'back-squat', name: 'Back Squat', kind: 'strength', primaryMuscle: 'quads', secondaryMuscles: ['glutes', 'lower-back'], equipment: 'barbell' },
@@ -104,7 +122,7 @@ export const BUILT_IN_EXERCISES: readonly ExerciseDefinition[] = [
   // Stretching / mobility
   { id: 'hamstring-stretch', name: 'Hamstring Stretch', kind: 'timed', primaryMuscle: 'hamstrings', equipment: 'none', perSide: true },
   { id: 'quad-stretch', name: 'Quad Stretch', kind: 'timed', primaryMuscle: 'quads', equipment: 'none', perSide: true },
-  { id: 'hip-flexor-stretch', name: 'Hip Flexor Stretch', kind: 'timed', primaryMuscle: 'quads', equipment: 'none', perSide: true },
+  { id: 'hip-flexor-stretch', name: 'Hip Flexor Stretch', kind: 'timed', primaryMuscle: 'hip-flexors', secondaryMuscles: ['quads'], equipment: 'none', perSide: true },
   { id: 'pigeon-pose', name: 'Pigeon Pose', kind: 'timed', primaryMuscle: 'glutes', equipment: 'none', perSide: true },
   { id: 'chest-doorway-stretch', name: 'Chest Doorway Stretch', kind: 'timed', primaryMuscle: 'chest', secondaryMuscles: ['shoulders'], equipment: 'none' },
   { id: 'cross-body-shoulder-stretch', name: 'Cross-Body Shoulder Stretch', kind: 'timed', primaryMuscle: 'shoulders', equipment: 'none', perSide: true },

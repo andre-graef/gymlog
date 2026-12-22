@@ -22,8 +22,16 @@ const RELEASED_IDS = [
   'standing-calf-raise', 'seated-calf-raise', 'leg-press-calf-raise',
   'outdoor-run', 'treadmill-run', 'walking', 'cycling', 'stationary-bike', 'rowing-machine', 'elliptical',
   'stair-climber', 'swimming',
+  'barbell-shrug', 'dumbbell-shrug', 'upright-row', 'russian-twist', 'cable-woodchopper',
+  'lying-leg-raise', 'couch-stretch', 'hip-adduction-machine', 'copenhagen-plank', 'sumo-squat',
   'hamstring-stretch', 'quad-stretch', 'hip-flexor-stretch', 'pigeon-pose', 'chest-doorway-stretch',
   'cross-body-shoulder-stretch', 'childs-pose', 'cat-cow', 'worlds-greatest-stretch',
+];
+
+/** Every muscle that has ever been released. Exercises refer to them, so they must never disappear. */
+const RELEASED_MUSCLES = [
+  'chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms', 'abs', 'lower-back', 'glutes', 'quads',
+  'hamstrings', 'calves', 'traps', 'obliques', 'hip-flexors', 'adductors',
 ];
 
 const ids = BUILT_IN_EXERCISES.map((e) => e.id);
@@ -32,6 +40,14 @@ describe('built-in exercises', () => {
   it('never removes a released ID', () => {
     const missing = RELEASED_IDS.filter((id) => !ids.includes(id));
     expect(missing).toEqual([]);
+  });
+
+  it('never removes a released muscle', () => {
+    expect(RELEASED_MUSCLES.filter((m) => !(MUSCLES as readonly string[]).includes(m))).toEqual([]);
+  });
+
+  it('lists every muscle as released', () => {
+    expect(MUSCLES.filter((m) => !RELEASED_MUSCLES.includes(m)), 'add new muscles to RELEASED_MUSCLES').toEqual([]);
   });
 
   it('lists every built-in ID as released', () => {
