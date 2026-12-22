@@ -8,7 +8,8 @@ describe('routes', () => {
     expect(parseRoute('#/workout/abc')).toEqual({ name: 'workout', id: 'abc' });
     expect(parseRoute('#/workout/abc/add')).toEqual({ name: 'add-exercise', workoutId: 'abc' });
     expect(parseRoute('#/info')).toEqual({ name: 'info' });
-    expect(parseRoute('#/records')).toEqual({ name: 'records' });
+    expect(parseRoute('#/history')).toEqual({ name: 'history' });
+    expect(parseRoute(`#${paths.exerciseHistory('bench-press')}`)).toEqual({ name: 'exercise-history', exerciseId: 'bench-press' });
     expect(parseRoute('#/help')).toEqual({ name: 'help' });
   });
 

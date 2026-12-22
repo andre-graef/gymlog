@@ -9,7 +9,7 @@ import { AddExercise } from './screens/add-exercise';
 import { ExerciseForm } from './screens/exercise-form';
 import { Exercises } from './screens/exercises';
 import { Help } from './screens/help';
-import { Records } from './screens/records';
+import { ExerciseHistory, HistoryList } from './screens/history';
 import { Home } from './screens/home';
 import { Info } from './screens/info';
 import { Splash } from './screens/splash';
@@ -115,8 +115,10 @@ function Screens({ env, sync }: { env: Env; sync: SyncStatus }) {
       return <AddExercise workoutId={route.workoutId} />;
     case 'exercises':
       return <Exercises />;
-    case 'records':
-      return <Records />;
+    case 'history':
+      return <HistoryList />;
+    case 'exercise-history':
+      return <ExerciseHistory key={route.exerciseId} exerciseId={route.exerciseId} />;
     case 'help':
       return <Help />;
     case 'exercise-form': {

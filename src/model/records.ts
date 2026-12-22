@@ -127,6 +127,42 @@ export function workoutPRs(workout: Workout, others: Workout[]): WorkoutPRs {
   return { before, prs };
 }
 
+export interface TimelineEntry {
+  workout: Workout;
+  execution: Execution;
+  /** Index of the best set in this execution, -1 if none. */
+  bestSetIndex: number;
+  bestSet: Score | null;
+  total: Score | null;
+  /** 🏆 earned here. */
+  setPR: boolean;
+  /** 👑 earned here. */
+  totalPR: boolean;
+}
+
+/** Every execution of one exercise, oldest first, with its values and the PRs it earned. */
+export function exerciseTimeline(exerciseId: string, workouts: Workout[]): TimelineEntry[] {
+  const records = new Map<string, ExerciseRecords>();
+  const out: TimelineEntry[] = [];
+  for (const w of workouts.filter((x) => x.exerciseIds.includes(exerciseId)).sort(chronological)) {
+    for (const e of w.executions) {
+      if (e.exerciseId !== exerciseId) continue;
+      const i = bestSetIndex(e);
+      const pr = apply(records, w, e);
+      out.push({
+        workout: w,
+        execution: e,
+        bestSetIndex: i,
+        bestSet: i >= 0 ? setScore(e.kind, e.sets[i]) : null,
+        total: totalScore(e),
+        setPR: pr.setIndex >= 0,
+        totalPR: pr.total,
+      });
+    }
+  }
+  return out;
+}
+
 // ---------- Formatting ----------
 
 const thousands = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');

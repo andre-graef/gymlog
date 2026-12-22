@@ -72,10 +72,10 @@ export function Home() {
               class="menu-item"
               onClick={() => {
                 setMenuOpen(false);
-                navigate(paths.records());
+                navigate(paths.history());
               }}
             >
-              RECORDS
+              HISTORY
             </button>
             <button
               class="menu-item"

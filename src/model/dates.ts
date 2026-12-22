@@ -15,3 +15,9 @@ export function formatDate(date: string, today: string = localDate(Date.now())):
   const label = `${DAYS[new Date(y, m - 1, d).getDay()]} ${d} ${MONTHS[m - 1]}`;
   return y === Number(today.slice(0, 4)) ? label : `${label} ${y}`;
 }
+
+/** "2026-12-14" → "14 DEC" (short, for chart axes). */
+export function formatDayMonth(date: string): string {
+  const [, m, d] = date.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]}`;
+}

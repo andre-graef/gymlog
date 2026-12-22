@@ -23,7 +23,16 @@ export const FAQ: readonly FaqItem[] = [
     question: 'Why does an old workout still show a trophy?',
     answer: [
       'Icons show what was a record on the day of that workout, compared with all workouts before it. Looking back, every icon is a step of your progress.',
-      'Your current best values are in the menu under RECORDS.',
+      'Your current best values are in the menu under HISTORY: tap an exercise.',
+    ],
+  },
+  {
+    id: 'progress',
+    question: 'How do I see my progress?',
+    answer: [
+      'Open the menu and tap HISTORY. It lists every exercise you have done. Tap one to see your records, a chart and all sessions.',
+      'BEST SET shows your best set per workout, VOLUME the total. {trophy} and {crown} in the chart mark the workouts where you set a record.',
+      'Tap or drag on the chart to read a point. Tap a session to open that workout.',
     ],
   },
   {

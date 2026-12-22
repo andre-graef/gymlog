@@ -17,7 +17,8 @@ export type Route =
   | { name: 'workout'; id: string }
   | { name: 'add-exercise'; workoutId: string }
   | { name: 'exercises' }
-  | { name: 'records' }
+  | { name: 'history' }
+  | { name: 'exercise-history'; exerciseId: string }
   | { name: 'help' }
   | ({ name: 'exercise-form' } & ExerciseFormParams)
   | { name: 'info' };
@@ -38,7 +39,7 @@ export function parseRoute(hash: string): Route {
     if (parts[1]) return { name: 'exercise-form', id: parts[1] };
     return { name: 'exercises' };
   }
-  if (parts[0] === 'records') return { name: 'records' };
+  if (parts[0] === 'history') return parts[1] ? { name: 'exercise-history', exerciseId: parts[1] } : { name: 'history' };
   if (parts[0] === 'help') return { name: 'help' };
   if (parts[0] === 'info') return { name: 'info' };
   return { name: 'home' };
@@ -58,7 +59,8 @@ export const paths = {
     const q = new URLSearchParams(clean({ name: p.prefillName, addTo: p.addTo, from: p.from }) as Record<string, string>).toString();
     return q ? `/exercises/new?${q}` : '/exercises/new';
   },
-  records: () => '/records',
+  history: () => '/history',
+  exerciseHistory: (exerciseId: string) => `/history/${encodeURIComponent(exerciseId)}`,
   help: () => '/help',
   info: () => '/info',
 };
