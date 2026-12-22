@@ -21,3 +21,10 @@ export function formatDayMonth(date: string): string {
   const [, m, d] = date.split('-').map(Number);
   return `${d} ${MONTHS[m - 1]}`;
 }
+
+/** ms → "TODAY 15:18" / "MON 21 DEC 09:05" (local time, 24 h). */
+export function formatDateTime(ms: number): string {
+  const d = new Date(ms);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${formatDate(localDate(ms))} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}

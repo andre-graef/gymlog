@@ -1,6 +1,6 @@
-import type { SyncStatus } from '../app';
+import type { StartupStatus } from '../app';
 
-export function Splash({ sync, onLogin }: { sync: SyncStatus; onLogin: () => void }) {
+export function Splash({ sync, onLogin }: { sync: StartupStatus; onLogin: () => void }) {
   return (
     <main class="splash">
       <img class="logo" src={`${import.meta.env.BASE_URL}icons/logo.svg`} alt="GymLog logo" />

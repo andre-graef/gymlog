@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
-import { clearToken, getToken, handleRedirect, hasLoggedInBefore, login } from './auth';
+import { getToken, handleRedirect, hasLoggedInBefore, login } from './auth';
 import { checkLocalDb, checkPersistentStorage } from './db';
-import { type DeviceInfo, formatBrowser, formatOS, getDeviceInfo } from './device';
-import { AuthError, readTextFile, writeTextFile } from './drive';
+import { type DeviceInfo, getDeviceInfo } from './device';
 import { ConfirmHost } from './components/confirm';
 import { back, useRoute } from './router';
 import { AddExercise } from './screens/add-exercise';
@@ -14,8 +13,9 @@ import { Home } from './screens/home';
 import { Info } from './screens/info';
 import { Splash } from './screens/splash';
 import { WorkoutScreen } from './screens/workout';
+import { SYNC_PROBLEMS } from './sync/messages';
+import { requestSync } from './sync/scheduler';
 
-const TEST_FILE = 'gymlog-test.txt';
 const SPLASH_MIN_MS = 2000;
 
 export interface Env {
@@ -24,7 +24,8 @@ export interface Env {
   persistent: string;
 }
 
-export type SyncStatus =
+/** What the splash shows while starting. */
+export type StartupStatus =
   | { kind: 'loading'; text: string }
   | { kind: 'login' }
   | { kind: 'success' }
@@ -32,33 +33,21 @@ export type SyncStatus =
 
 export function App() {
   const [env, setEnv] = useState<Env | null>(null);
-  const [sync, setSync] = useState<SyncStatus>({ kind: 'loading', text: 'LOADING...' });
+  const [sync, setSync] = useState<StartupStatus>({ kind: 'loading', text: 'LOADING...' });
   const [splashTimeUp, setSplashTimeUp] = useState(false);
 
-  async function runSync(token: string, e: Env) {
+  /** Start-up sync. Here (and only here) an expired login may redirect to Google silently. */
+  async function startupSync(justLoggedIn: boolean) {
     setSync({ kind: 'loading', text: 'SYNCING...' });
-    try {
-      const content =
-        [
-          `OS: ${formatOS(e.device)}`,
-          `Browser: ${formatBrowser(e.device)}`,
-          `App: v${__APP_VERSION__}`,
-          `Local DB: ${e.localDb}`,
-          `Persistent storage: ${e.persistent}`,
-        ].join('\n') + '\n';
-      const id = await writeTextFile(token, TEST_FILE, content);
-      const readBack = await readTextFile(token, id);
-      if (readBack !== content) throw new Error('Drive file content does not match');
-      setSync({ kind: 'success' });
-    } catch (err) {
-      if (err instanceof AuthError) {
-        clearToken();
-        setSync({ kind: 'loading', text: 'RECONNECTING...' });
-        login(true);
-        return;
-      }
-      setSync({ kind: 'error', text: err instanceof Error ? err.message : String(err) });
+    const result = await requestSync();
+    if (result.status === 'ok') return setSync({ kind: 'success' });
+    if (result.status === 'login-needed') {
+      // Fresh token rejected right away (e.g. access revoked): ask, don't redirect in a loop.
+      if (justLoggedIn) return setSync({ kind: 'login' });
+      setSync({ kind: 'loading', text: 'RECONNECTING...' });
+      return login(true);
     }
+    setSync({ kind: 'error', text: SYNC_PROBLEMS[result.status] ?? result.message ?? 'Unknown error' });
   }
 
   useEffect(() => {
@@ -80,7 +69,7 @@ export function App() {
       }
       const token = getToken();
       if (token) {
-        runSync(token, e);
+        startupSync(redirect?.ok === true);
       } else if (hasLoggedInBefore()) {
         setSync({ kind: 'loading', text: 'RECONNECTING...' });
         login(true); // silent re-login, no tap needed
@@ -100,13 +89,13 @@ export function App() {
   }
   return (
     <>
-      <Screens env={env} sync={sync} />
+      <Screens env={env} />
       <ConfirmHost />
     </>
   );
 }
 
-function Screens({ env, sync }: { env: Env; sync: SyncStatus }) {
+function Screens({ env }: { env: Env }) {
   const route = useRoute();
   switch (route.name) {
     case 'workout':
@@ -126,7 +115,7 @@ function Screens({ env, sync }: { env: Env; sync: SyncStatus }) {
       return <ExerciseForm key={location.hash} {...params} />;
     }
     case 'info':
-      return <Info env={env} sync={sync} onClose={() => back()} />;
+      return <Info env={env} onClose={() => back()} />;
     default:
       return <Home />;
   }

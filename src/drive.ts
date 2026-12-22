@@ -46,3 +46,46 @@ export async function readTextFile(token: string, id: string): Promise<string> {
   const res = await request(token, `${API}/${id}?alt=media`);
   return res.text();
 }
+
+// ---------- Files with version check (used by sync) ----------
+
+/** Drive's own file version: set by Google's server, increases on every change. */
+export interface DriveFile {
+  id: string;
+  version: string;
+}
+
+export async function findFile(token: string, name: string): Promise<DriveFile | null> {
+  const q = encodeURIComponent(`name='${name}' and trashed=false`);
+  const res = await request(token, `${API}?q=${q}&spaces=drive&fields=files(id,version)`);
+  const { files } = (await res.json()) as { files: DriveFile[] };
+  return files[0] ?? null;
+}
+
+export async function fileVersion(token: string, id: string): Promise<string> {
+  const res = await request(token, `${API}/${id}?fields=version`);
+  return ((await res.json()) as { version: string }).version;
+}
+
+export async function createJsonFile(token: string, name: string, content: string): Promise<DriveFile> {
+  const res = await request(token, `${API}?fields=id`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, mimeType: 'application/json' }),
+  });
+  const { id } = (await res.json()) as { id: string };
+  return updateJsonFile(token, id, content);
+}
+
+export async function updateJsonFile(token: string, id: string, content: string): Promise<DriveFile> {
+  const res = await request(token, `${UPLOAD}/${id}?uploadType=media&fields=id,version`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: content,
+  });
+  return (await res.json()) as DriveFile;
+}
+
+export async function deleteFile(token: string, id: string): Promise<void> {
+  await request(token, `${API}/${id}`, { method: 'DELETE' });
+}

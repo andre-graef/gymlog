@@ -100,7 +100,24 @@ export const FAQ: readonly FaqItem[] = [
     question: 'Is my data saved?',
     answer: [
       'Yes. Every change is saved on this phone right away - there is no save button.',
-      'Backup to Google Drive is not done yet. Until then your workouts only exist on this phone.',
+      'It is also synced to your Google Drive (file gymlog-data.json): when the app starts, when you go back to the workout list, and when the phone is online again. The badge next to the menu shows the status.',
+    ],
+  },
+  {
+    id: 'sync-devices',
+    question: 'Can I use GymLog on several devices?',
+    answer: [
+      'Yes. Log in with the same Google account. Workouts from all devices are merged - nothing is overwritten. If the same workout was changed on two devices, the newer change wins.',
+      'Drive keeps older versions of the file for 30 days, as a safety net.',
+    ],
+  },
+  {
+    id: 'sync-badge',
+    question: 'What does the badge next to the menu mean?',
+    answer: [
+      'SYNCED: everything is in your Drive. SYNCING: in progress. OFFLINE: it syncs when you are back online.',
+      'LOGIN: your Google login expired - tap it to log in again. Your data is safe on the phone meanwhile.',
+      'UPDATE: another device wrote data with a newer app version. Close and reopen the app to update.',
     ],
   },
   {

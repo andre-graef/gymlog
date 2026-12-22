@@ -9,20 +9,30 @@ import { previewText } from '../model/workout-ops';
 import { navigate } from '../router';
 import { paths } from '../routes';
 import { flushSaves } from '../save-queue';
+import { login } from '../auth';
+import { SYNC_BADGE } from '../sync/messages';
+import { onSyncedData, requestSync, useSyncState } from '../sync/scheduler';
 
 export function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [workouts, setWorkouts] = useState<Workout[] | null>(null);
   const [exercises, setExercises] = useState<Map<string, ExerciseDefinition>>(new Map());
 
+  const sync = useSyncState();
+
+  const load = async () => {
+    await flushSaves();
+    await repo.deleteEmptyWorkouts();
+    const [list, map] = await Promise.all([repo.listWorkouts(), repo.exerciseMap()]);
+    setExercises(map);
+    setWorkouts(list);
+  };
+
   useEffect(() => {
-    (async () => {
-      await flushSaves();
-      await repo.deleteEmptyWorkouts();
-      const [list, map] = await Promise.all([repo.listWorkouts(), repo.exerciseMap()]);
-      setExercises(map);
-      setWorkouts(list);
-    })();
+    void load();
+    // Back on Home (e.g. after DONE): sync, unless it just happened at start-up.
+    void requestSync({ ifOlderThanMs: 30_000 });
+    return onSyncedData(() => void load());
   }, []);
 
   const nameOf = (id: string) => exercises.get(id)?.name ?? 'Unknown';
@@ -48,6 +58,14 @@ export function Home() {
     <div class="screen">
       <header class="topbar">
         <span class="topbar-title">GYMLOG</span>
+        <button
+          class={`sync-badge ${sync.status}`}
+          aria-label={`Sync status: ${SYNC_BADGE[sync.status] || 'not synced yet'}`}
+          // Tapping is the way to log in again (never automatic in the middle of using the app).
+          onClick={() => (sync.status === 'login-needed' ? login(false) : void requestSync())}
+        >
+          {SYNC_BADGE[sync.status]}
+        </button>
         <button class="burger" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
           <span />
           <span />
