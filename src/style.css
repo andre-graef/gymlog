@@ -977,25 +977,74 @@ button.primary {
   margin-right: 12px;
 }
 
-.content.history {
-  padding: 0 0 24px;
-}
-
-.history-records {
-  padding: 14px 16px;
+.history-top {
+  flex-shrink: 0;
   border-bottom: 2px solid var(--panel);
 }
 
-.history-records .record-entry:first-child {
-  margin-top: 0;
+.history-records {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0;
+  padding: 12px 16px 4px;
+  font-size: 10px;
+}
+
+.history-records .pr-icon {
+  margin: 0 6px 0 0;
+  width: 16px;
+  height: 16px;
+  vertical-align: -4px;
+}
+
+.history-top .list-heading {
+  padding-top: 8px;
+}
+
+.session-row.selected {
+  background: var(--panel);
+  box-shadow: inset 4px 0 0 var(--yellow);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.chart-tag rect {
+  fill: var(--fg);
+  stroke: var(--shadow);
+  stroke-width: 2;
+}
+
+.chart-tag-pointer {
+  fill: var(--fg);
+  stroke: var(--shadow);
+  stroke-width: 2;
+  stroke-linejoin: miter;
+}
+
+.chart-tag-joint {
+  fill: var(--fg);
+}
+
+.chart-tag text {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  fill: var(--shadow);
 }
 
 .chart-filters {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 10px;
-  padding: 14px 16px 4px;
+  gap: 8px;
+  padding: 10px 16px 2px;
 }
 
 .chart-filters .segmented button {
@@ -1050,17 +1099,6 @@ button.primary {
   fill: var(--fg);
 }
 
-.chart-readout {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 8px 0;
-  font-size: 9px;
-}
-
-.chart-readout-value {
-  color: var(--yellow);
-}
 
 .chart-empty {
   margin: 40px 0;

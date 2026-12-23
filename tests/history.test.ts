@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ticks } from '../src/components/progress-chart';
+import { labelBox, ticks } from '../src/components/progress-chart';
 import { formatDayMonth } from '../src/model/dates';
 import { chartUnit, chartValue, dayNumber, dayToDate, formatAxis, formatValue, rangeStart, setsSummary } from '../src/model/history';
 import { exerciseTimeline } from '../src/model/records';
@@ -56,11 +56,54 @@ describe('exercise timeline', () => {
 });
 
 describe('chart axis', () => {
-  it('always covers the highest value', () => {
-    for (const [lo, hi] of [[1000, 1890], [50, 70], [0, 12], [5000, 5200], [60, 60], [990, 2010]]) {
+  it('always covers the lowest and highest value with 2-5 ticks', () => {
+    for (const [lo, hi] of [[1000, 1890], [50, 70], [0, 12], [5000, 5200], [60, 60], [990, 2010], [947.5, 1890]]) {
       const t = ticks(lo, hi);
       expect(t[0], `${lo}-${hi}`).toBeLessThanOrEqual(lo);
-      expect(t[2], `${lo}-${hi}`).toBeGreaterThanOrEqual(hi);
+      expect(t[t.length - 1], `${lo}-${hi}`).toBeGreaterThanOrEqual(hi);
+      expect(t.length, `${lo}-${hi}`).toBeGreaterThanOrEqual(2);
+      expect(t.length, `${lo}-${hi}`).toBeLessThanOrEqual(5);
+    }
+  });
+
+  it('uses the range well (no axis from 0 for 950-1890)', () => {
+    expect(ticks(947.5, 1890)).toEqual([500, 1000, 1500, 2000]);
+    expect(ticks(50, 70)).toEqual([50, 55, 60, 65, 70]);
+  });
+});
+
+describe('chart label', () => {
+  const W = 360;
+  it('sits above the point, centered', () => {
+    const b = labelBox(180, 120, ['70 KG × 6', '21 DEC'], false);
+    expect(b.y + b.h).toBeLessThanOrEqual(120 - 10);
+    expect(b.x + b.w / 2).toBe(180);
+  });
+
+  it('leaves room for a PR icon above the point', () => {
+    const b = labelBox(180, 120, ['70 KG × 6', '21 DEC'], true);
+    expect(b.y + b.h).toBeLessThanOrEqual(120 - 26);
+  });
+
+  it('goes below the point near the top edge', () => {
+    expect(labelBox(180, 20, ['70 KG × 6', '21 DEC'], true).y).toBeGreaterThan(20);
+  });
+
+  it('has a pointer from the box towards the point', () => {
+    const tipX = (d: string) => Number(d.match(/L([\d.]+) /)![1]);
+    const above = labelBox(180, 120, ['70 KG × 6', '21 DEC'], false);
+    expect(tipX(above.pointer)).toBe(180);
+    expect(above.pointer).toContain(`L180 115`); // tip just above the dot
+    const below = labelBox(355, 20, ['70 KG × 6', '21 DEC'], false);
+    expect(below.below).toBe(true);
+    expect(tipX(below.pointer)).toBe(355); // also when the box is shifted inward at the edge
+  });
+
+  it('never leaves the chart at the left or right edge', () => {
+    for (const px of [0, 5, 355, 360]) {
+      const b = labelBox(px, 120, ['1,890 KG', '17 DEC'], false);
+      expect(b.x).toBeGreaterThanOrEqual(2);
+      expect(b.x + b.w).toBeLessThanOrEqual(W - 2);
     }
   });
 });

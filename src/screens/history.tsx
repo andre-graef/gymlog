@@ -1,5 +1,5 @@
 // History: every exercise ever done (most recent first) → per-exercise records, chart and sessions.
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { repo } from '../app-repo';
 import { CrownIcon, TrophyIcon } from '../components/icons';
 import { type ChartPoint, ProgressChart } from '../components/progress-chart';
@@ -99,6 +99,9 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
   const [exercise, setExercise] = useState<ExerciseDefinition | null>(null);
   const [timeline, setTimeline] = useState<TimelineEntry[] | null>(null);
   const [view, setView] = useState(loadView);
+  /** Execution ID of the selected chart point; null = latest point. */
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     (async () => {
@@ -128,11 +131,24 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
         view.metric === 'best'
           ? formatBestSet({ score: t.bestSet!, kind: t.execution.kind, workoutId: '', date: '', set: t.execution.sets[t.bestSetIndex] }, bodyweight)
           : formatBestTotal({ score: t.total!, kind: t.execution.kind, workoutId: '', date: '' });
-      return [{ x: dayNumber(t.workout.date), y, date: t.workout.date, pr: view.metric === 'best' ? t.setPR : t.totalPR, label }];
+      return [{ key: t.execution.id, x: dayNumber(t.workout.date), y, date: t.workout.date, pr: view.metric === 'best' ? t.setPR : t.totalPR, label }];
     });
     const xMin = start ? dayNumber(start) : (points[0]?.x ?? dayNumber(today));
     return { unit, points, xMin, xMax: dayNumber(today) };
   }, [timeline, exercise, view, today]);
+
+  const selectedIndex = chart
+    ? (() => {
+        const i = chart.points.findIndex((p) => p.key === selectedKey);
+        return i >= 0 ? i : chart.points.length - 1;
+      })()
+    : -1;
+  const activeKey = chart?.points[selectedIndex]?.key ?? null;
+
+  // Keep the highlighted session visible in the list below the chart.
+  useEffect(() => {
+    if (activeKey) listRef.current?.querySelector(`[data-key="${activeKey}"]`)?.scrollIntoView({ block: 'nearest' });
+  }, [activeKey]);
 
   if (!exercise || !timeline || !chart) return <div class="screen" />;
 
@@ -149,24 +165,21 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
         </button>
       </header>
 
-      <main class="content history">
+      {/* Fixed part: records, switches, chart. Only the session list below scrolls. */}
+      <section class="history-top">
         {records && (
-          <section class="history-records">
+          <p class="history-records">
             {records.bestSet && (
-              <p class="record-entry">
-                <TrophyIcon label="Best set" />
-                <span class="record-value">{formatBestSet(records.bestSet, bodyweight)}</span>
-                <span class="record-date">{formatDate(records.bestSet.date)}</span>
-              </p>
+              <span>
+                <TrophyIcon label="Best set" /> {formatBestSet(records.bestSet, bodyweight)}
+              </span>
             )}
             {records.bestTotal && (
-              <p class="record-entry">
-                <CrownIcon label="Best total" />
-                <span class="record-value">{formatBestTotal(records.bestTotal)}</span>
-                <span class="record-date">{formatDate(records.bestTotal.date)}</span>
-              </p>
+              <span>
+                <CrownIcon label="Best total" /> {formatBestTotal(records.bestTotal)}
+              </span>
             )}
-          </section>
+          </p>
         )}
 
         <div class="chart-filters">
@@ -206,22 +219,30 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
           unitLabel={UNIT_LABEL[chart.unit]}
           icon={view.metric === 'best' ? 'trophy' : 'crown'}
           title={`${view.metric === 'best' ? 'Best set' : 'Volume'} of ${exercise.name}, ${view.range}`}
+          selected={selectedIndex}
+          onSelect={(i) => setSelectedKey(chart.points[i]?.key ?? null)}
         />
-
         <h3 class="list-heading">SESSIONS</h3>
-        <div class="sessions">
-          {sessions.map((t) => (
-            <button class="list-row session-row" key={t.execution.id} onClick={() => navigate(paths.workout(t.workout.id))}>
-              <span class="list-title">
-                {formatDate(t.workout.date)}
-                {t.workout.name?.trim() && <span class="session-name"> · {t.workout.name.trim()}</span>}
-                {t.setPR && <TrophyIcon label="Best set record" />}
-                {t.totalPR && <CrownIcon label="Volume record" />}
-              </span>
-              <span class="list-sub">{setsSummary(t.execution) || 'NO SETS'}</span>
-            </button>
-          ))}
-        </div>
+      </section>
+
+      <main class="content list sessions" ref={listRef}>
+        {sessions.map((t) => (
+          <button
+            class={t.execution.id === activeKey ? 'list-row session-row selected' : 'list-row session-row'}
+            key={t.execution.id}
+            data-key={t.execution.id}
+            aria-current={t.execution.id === activeKey ? 'true' : undefined}
+            onClick={() => navigate(paths.workout(t.workout.id))}
+          >
+            <span class="list-title">
+              {formatDate(t.workout.date)}
+              {t.workout.name?.trim() && <span class="session-name"> · {t.workout.name.trim()}</span>}
+              {t.setPR && <TrophyIcon label="Best set record" />}
+              {t.totalPR && <CrownIcon label="Volume record" />}
+            </span>
+            <span class="list-sub">{setsSummary(t.execution) || 'NO SETS'}</span>
+          </button>
+        ))}
       </main>
     </div>
   );
