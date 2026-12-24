@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { repo } from '../app-repo';
 import { confirmDialog } from '../components/confirm';
-import { TrashIcon } from '../components/icons';
+import { BurgerIcon, TrashIcon } from '../components/icons';
 import { formatDate } from '../model/dates';
 import type { ExerciseDefinition } from '../model/exercise';
 import type { Workout } from '../model/workout';
@@ -67,9 +67,7 @@ export function Home() {
           {SYNC_BADGE[sync.status]}
         </button>
         <button class="burger" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-          <span />
-          <span />
-          <span />
+          <BurgerIcon />
         </button>
       </header>
 

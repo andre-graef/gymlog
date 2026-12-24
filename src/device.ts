@@ -7,6 +7,8 @@ export interface DeviceInfo {
   osVersion: string;
   browser: string;
   browserVersion: string;
+  /** Running as installed home-screen app (not in a browser tab). */
+  standalone: boolean;
 }
 
 interface UAData {
@@ -85,7 +87,10 @@ export async function getDeviceInfo(): Promise<DeviceInfo> {
       // Keep the user-agent values.
     }
   }
-  return { os, osVersion, browser, browserVersion };
+  const standalone =
+    (navigator as Navigator & { standalone?: boolean }).standalone === true ||
+    (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches);
+  return { os, osVersion, browser, browserVersion, standalone };
 }
 
 export function formatOS(d: DeviceInfo): string {
@@ -93,5 +98,11 @@ export function formatOS(d: DeviceInfo): string {
 }
 
 export function formatBrowser(d: DeviceInfo): string {
-  return [d.browser, d.browserVersion].filter(Boolean).join(' ');
+  // On iPhone/iPad an installed web app always runs in iOS's own web-app window (Safari engine),
+  // whichever browser it was added from.
+  if (d.standalone && (d.os === 'iOS' || d.os === 'iPadOS')) {
+    return `Home screen app (Safari engine${d.browserVersion ? ` ${d.browserVersion}` : ''})`;
+  }
+  const name = [d.browser, d.browserVersion].filter(Boolean).join(' ');
+  return d.standalone ? `${name} (installed app)` : name;
 }

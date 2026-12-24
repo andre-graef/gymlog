@@ -1,5 +1,14 @@
 // Pixel-art icons as inline SVG (crisp at any size, colored via currentColor).
 
+/** 10x8 burger menu: three bars. An SVG, because iOS Safari squeezes block elements inside buttons to width 0. */
+export function BurgerIcon() {
+  return (
+    <svg class="pixel-icon burger-icon" viewBox="0 0 10 8" shape-rendering="crispEdges" aria-hidden="true">
+      <path fill="currentColor" d="M0 0h10v2H0zM0 3h10v2H0zM0 6h10v2H0z" />
+    </svg>
+  );
+}
+
 /** 12x12 trash bin. */
 export function TrashIcon() {
   return (
